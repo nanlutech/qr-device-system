@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>二次加压生活水泵房日常巡查记录表 · 扫码填写预览</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #eceef1;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    color: #1f2329;
+    line-height: 1.5;
+  }
+
+  .shell {
+    display: flex;
+    gap: 48px;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 24px 80px;
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+
+  /* ---------- 左侧说明 ---------- */
+  .side {
+    width: 430px;
+    flex-shrink: 0;
+    padding-top: 6px;
+  }
+  .side h1 {
+    margin: 0 0 4px;
+    font-size: 20px;
+    font-weight: 650;
+    letter-spacing: .3px;
+  }
+  .side .sub {
+    margin: 0 0 22px;
+    font-size: 12.5px;
+    color: #868e99;
+  }
+  .card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(16,24,40,.06), 0 1px 2px rgba(16,24,40,.04);
+  }
+  .card h2 {
+    margin: 0 0 10px;
+    font-size: 13px;
+    font-weight: 650;
+    color: #3f4650;
+    letter-spacing: .4px;
+  }
+  .card ol, .card ul { margin: 0; padding-left: 18px; }
+  .card li {
+    font-size: 12.5px;
+    color: #5b636e;
+    margin-bottom: 5px;
+    line-height: 1.65;
+  }
+  .card li:last-child { margin-bottom: 0; }
+  .card li b { color: #1f2329; font-weight: 600; }
+  .card p { margin: 0 0 8px; font-size: 12.5px; color: #5b636e; line-height: 1.7; }
+  .card p:last-child { margin-bottom: 0; }
+  .hl { color: #1677ff; font-weight: 600; }
+  .warn {
+    background: #fff8e6;
+    border-left: 3px solid #ffb020;
+    border-radius: 4px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #7a5800;
+    line-height: 1.7;
+  }
+  .warn b { color: #5c4100; }
+  .warn + .warn { margin-top: 10px; }
+  .qbox {
+    background: #f4f8ff;
+    border-left: 3px solid #1677ff;
+    border-radius: 4px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #33526f;
+    line-height: 1.7;
+  }
+  .qbox + .qbox { margin-top: 10px; }
+
+  /* 选项速查表 */
+  .tbl { width: 100%; border-collapse: collapse; }
+  .tbl th, .tbl td {
+    font-size: 11.5px;
+    text-align: left;
+    padding: 5px 4px;
+    border-bottom: 1px solid #f0f2f5;
+    color: #5b636e;
+    vertical-align: top;
+  }
+  .tbl th {
+    font-weight: 600;
+    color: #3f4650;
+    font-size: 11px;
+    background: #fafbfc;
+  }
+  .tbl td:first-child { width: 20px; color: #9aa2ae; }
+  .tbl td:nth-child(2) { width: 130px; color: #1f2329; }
+  .tbl .op { color: #1677ff; }
+  .tbl .op-s { color: #d93026; }
+
+  /* ---------- 手机 ---------- */
+  .stage { flex-shrink: 0; }
+  .phone {
+    width: 390px;
+    height: 800px;
+    background: #fff;
+    border: 9px solid #16181c;
+    border-radius: 38px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 20px 44px rgba(16,24,40,.18);
+  }
+  .statusbar {
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    font-size: 11px;
+    color: #6b7280;
+    background: #f7f8fa;
+    border-bottom: 1px solid #eef0f3;
+    user-select: none;
+  }
+  .screen {
+    height: calc(100% - 28px);
+    overflow-y: auto;
+    background: #f2f3f5;
+    scrollbar-width: thin;
+  }
+  .screen::-webkit-scrollbar { width: 5px; }
+  .screen::-webkit-scrollbar-thumb { background: #c9ced6; border-radius: 3px; }
+
+  .form-head {
+    background: #fff;
+    padding: 17px 15px 15px;
+    border-bottom: 1px solid #eef0f3;
+  }
+  .ftitle { font-size: 17.5px; font-weight: 600; line-height: 1.4; }
+  .fdesc { margin-top: 7px; font-size: 12.5px; color: #8a929c; line-height: 1.6; }
+  .fmeta {
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    color: #1677ff;
+    background: #eef5ff;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  /* 自动带入字段 */
+  .auto-block {
+    background: #fff;
+    border-bottom: 8px solid #f2f3f5;
+    padding: 4px 15px 12px;
+  }
+  .auto-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid #f4f5f7;
+  }
+  .auto-row:last-child { border-bottom: none; }
+  .auto-l { font-size: 13.5px; color: #4a515b; flex-shrink: 0; }
+  .auto-r { text-align: right; }
+  .auto-v { font-size: 13.5px; color: #1f2329; font-weight: 500; }
+  .auto-tag {
+    display: inline-block;
+    font-size: 10px;
+    color: #12864a;
+    background: #e6f7ec;
+    padding: 1px 6px;
+    border-radius: 3px;
+    margin-left: 6px;
+    vertical-align: 1px;
+    font-weight: 500;
+  }
+  .auto-note { font-size: 11px; color: #a0a6b0; margin-top: 2px; }
+
+  /* ---------- 检查项 ---------- */
+  .item {
+    background: #fff;
+    padding: 14px 15px 15px;
+    border-bottom: 1px solid #f0f2f5;
+  }
+  .item-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .item-head.has-desc { margin-bottom: 5px; }
+  .no {
+    flex-shrink: 0;
+    width: 19px;
+    height: 19px;
+    border-radius: 5px;
+    background: #f0f3f7;
+    color: #6b7480;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  .item.done .no { background: #e6f7ec; color: #12864a; }
+  .nm { font-size: 14px; font-weight: 500; color: #1f2329; }
+  .req { color: #f5222d; font-weight: 600; margin-left: -4px; }
+
+  /* 检查项下方的标准 / 要求（= 草料字段说明） */
+  .item-desc {
+    margin: 0 0 11px 27px;
+    padding-left: 8px;
+    border-left: 2px solid #e6ebf2;
+    font-size: 11.5px;
+    color: #8a929c;
+    line-height: 1.6;
+  }
+  .item-desc .ref {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 0 6px;
+    border-radius: 3px;
+    background: #f1f5fa;
+    color: #58708c;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .2px;
+    vertical-align: 1px;
+  }
+
+  /* 选项 */
+  .opts { display: flex; gap: 9px; }
+  .opts button {
+    flex: 1;
+    height: 40px;
+    border: 1px solid #dcdfe5;
+    border-radius: 6px;
+    background: #fff;
+    color: #4a515b;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: .13s;
+    font-family: inherit;
+  }
+  .opts button:hover { border-color: #a8bcd4; }
+  .opts button.on {
+    background: #1677ff;
+    border-color: #1677ff;
+    color: #fff;
+    font-weight: 500;
+  }
+  .opts button.on[data-bad="1"] {
+    background: #f5222d;
+    border-color: #f5222d;
+  }
+
+  /* 展开面板 */
+  .panel {
+    margin-top: 11px;
+    padding: 11px 12px 12px;
+    background: #f7f9fc;
+    border: 1px solid #e4ebf3;
+    border-radius: 7px;
+    display: none;
+  }
+  .panel.show { display: block; }
+  .panel.bad { background: #fff8f8; border-color: #ffdcdc; }
+  .p-title {
+    font-size: 12px;
+    color: #5b636e;
+    margin-bottom: 9px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .p-title b { color: #1677ff; font-weight: 600; }
+  .panel.bad .p-title b { color: #d93026; }
+  .p-line { display: flex; align-items: flex-start; gap: 10px; }
+  .p-line + .p-line { margin-top: 9px; }
+  .p-l {
+    font-size: 12.5px;
+    color: #6b7480;
+    width: 58px;
+    flex-shrink: 0;
+    padding-top: 9px;
+  }
+  .panel textarea {
+    flex: 1;
+    min-height: 58px;
+    border: 1px solid #dde3ea;
+    border-radius: 6px;
+    padding: 9px 10px;
+    font-size: 12.5px;
+    font-family: inherit;
+    resize: vertical;
+    background: #fff;
+    color: #1f2329;
+    outline: none;
+    line-height: 1.6;
+  }
+  .panel textarea:focus { border-color: #9dc0e2; }
+  .panel.bad textarea { border-color: #ffd0d0; }
+  .panel.bad textarea:focus { border-color: #f5a3a3; }
+
+  /* 拍照框 */
+  .shoot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    width: 100%;
+    min-height: 78px;
+    border: 1px dashed #cfd5dd;
+    border-radius: 7px;
+    background: #fafbfc;
+    color: #8a929c;
+    font-size: 12.5px;
+    cursor: pointer;
+    user-select: none;
+    transition: .14s;
+    margin-top: 9px;
+  }
+  .shoot:hover { border-color: #9db9d6; background: #f5f9fd; }
+  .shoot .cam { font-size: 19px; line-height: 1.1; }
+  .shoot .hint { font-size: 10.5px; color: #b6bcc6; }
+  .shoot.small { min-height: 66px; width: 104px; flex-shrink: 0; margin-top: 0; }
+  .shoot.filled {
+    border-style: solid;
+    border-color: #7fb2e0;
+    background: linear-gradient(135deg, #dfeaf5, #c6ddf1);
+    color: #33638f;
+    font-weight: 500;
+  }
+  .shoot.filled .hint { color: #6a90b3; }
+
+  /* 文本 */
+  .txt-row {
+    display: flex;
+    align-items: center;
+    border: 1px solid #e3e6eb;
+    border-radius: 6px;
+    background: #fafbfc;
+    padding: 0 12px;
+    height: 40px;
+  }
+  .txt-row:focus-within { border-color: #7fb2e0; background: #fff; }
+  .txt-row input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 14px;
+    font-family: inherit;
+    color: #1f2329;
+  }
+  .txt-row input::placeholder { color: #b6bcc6; }
+
+  /* 多行文本 */
+  .txt-area {
+    border: 1px solid #e3e6eb;
+    border-radius: 6px;
+    background: #fafbfc;
+    padding: 9px 11px;
+  }
+  .txt-area:focus-within { border-color: #7fb2e0; background: #fff; }
+  .txt-area textarea {
+    width: 100%;
+    min-height: 68px;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 13px;
+    font-family: inherit;
+    color: #1f2329;
+    resize: vertical;
+    line-height: 1.6;
+  }
+  .txt-area textarea::placeholder { color: #b6bcc6; }
+
+  .submit {
+    display: block;
+    width: calc(100% - 30px);
+    margin: 18px 15px 12px;
+    height: 46px;
+    border: none;
+    border-radius: 7px;
+    background: #1677ff;
+    color: #fff;
+    font-size: 15.5px;
+    font-weight: 500;
+    letter-spacing: 4px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: .15s;
+  }
+  .submit:hover { background: #0f68e0; }
+  .foot {
+    text-align: center;
+    font-size: 10.5px;
+    color: #b6bcc6;
+    padding: 0 15px 22px;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 940px) {
+    .shell { flex-direction: column; align-items: center; gap: 28px; padding: 26px 16px 60px; }
+    .side { width: 100%; max-width: 390px; order: 2; }
+    .stage { order: 1; }
+  }
+
+  /* ===== 站点头部 ===== */
+  .sitehead {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 20px;
+    background: rgba(255,255,255,.9);
+    backdrop-filter: saturate(180%) blur(14px);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    border-bottom: 1px solid #e3e8ef;
+    font-size: 13.5px;
+  }
+  .sitehead a {
+    color: #0060a0; text-decoration: none; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .sitehead a:hover { text-decoration: underline; }
+  .sitehead .sep { color: #c3cad4; }
+  .sitehead .here { color: #1f2329; font-weight: 600; }
+  .sitehead .code {
+    margin-left: auto;
+    padding: 2px 9px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; letter-spacing: .3px;
+    color: #0060a0; background: rgba(0,96,160,.1);
+    border: 1px solid rgba(0,96,160,.2);
+  }
+
+  /* 手机预览区收紧底部留白 */
+  .shell { padding-bottom: 26px; }
+
+  /* ===== 标签区 ===== */
+  .labelsec {
+    max-width: 960px; margin: 0 auto;
+    padding: 6px 24px 56px;
+    text-align: center;
+  }
+  .labelsec .lh2 {
+    font-size: 17px; font-weight: 700; letter-spacing: .2px;
+    margin: 0 0 6px; color: #1f2329;
+  }
+  .labelsec .lhint {
+    margin: 0 0 20px; font-size: 12.5px; color: #868e99;
+  }
+  .labelframe {
+    display: inline-block;
+    padding: 14px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(16,24,40,.07), 0 8px 24px rgba(16,24,40,.05);
+  }
+  .labelframe img {
+    display: block; width: min(886px, 76vw); height: auto; border-radius: 4px;
+  }
+  .lmeta {
+    margin: 18px 0 0; font-size: 12.5px; color: #868e99;
+  }
+  .lmeta code {
+    padding: 2px 7px; border-radius: 5px;
+    background: #f2f4f7; color: #4a5c6b;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+  }
+
+  /* ===== 页脚 ===== */
+  .sitefoot {
+    padding: 22px 24px 40px;
+    text-align: center;
+    font-size: 12px;
+    color: #a2abb6;
+    border-top: 1px solid #e3e8ef;
+  }
+
+  /* ===== 窄屏 ===== */
+  @media (max-width: 460px) {
+    .phone { width: 340px; height: 720px; border-width: 7px; border-radius: 32px; }
+    .sitehead { padding: 10px 14px; font-size: 12.5px; }
+    .labelsec { padding: 6px 14px 44px; }
+    .labelframe img { width: 88vw; }
+  }
+
+</style>
+</head>
+<body>
+<header class="sitehead">
+  <a href="../../"><span aria-hidden="true">←</span> 全部表格</a>
+  <span class="sep">/</span>
+  <span class="here">二次加压生活水泵房日常巡查记录表</span>
+  <span class="code">D10</span>
+</header>
+
+
+
+<div class="shell">
+
+  <div class="stage">
+    <div class="phone">
+      <div class="statusbar"><span>15:20</span><span>●●● ᯤ ▮</span></div>
+      <div class="screen" id="screen"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const DESC = '每周至少巡查 1 次。各项按实际情况选择，异常请拍照并说明；发现异常立即停泵并上报维修。';
+
+const AUTO = [
+  { label: '项目名称', value: '蓝印时尚广场' },
+  { label: '填写人', value: '微信名', auto: true, note: '扫码时自动带入微信名' },
+  { label: '巡查日期', value: '2026年12月09日', auto: true, note: '自动获取填表当日' }
+];
+
+/* desc = 标准 / 要求，渲染在检查项标题下方（对应草料「字段说明」）
+   ref  = 关键参数，单独高亮显示 */
+const ITEMS = [
+  { no: 1,  name: '水泵运行声音、振动情况', desc: '运行平稳，无异常噪音、无异常振动', opts: ['正常', '异常'] },
+  { no: 2,  name: '水泵运行电机温度',       desc: '手触无明显烫感，不高于电动机允许温升', ref: '≤65℃', opts: ['正常', '异常'] },
+  { no: 3,  name: '水泵运行电流、电压情况', desc: '与设备铭牌参数相符，三相电流基本平衡', ref: '按铭牌额定值', opts: ['正常', '异常'] },
+  { no: 4,  name: '进出水压力情况',         desc: '压力表读数在设定范围内，指针平稳无剧烈波动', ref: '0.3~0.6MPa', opts: ['正常', '异常'] },
+  { no: 5,  name: '稳压罐压力情况',         desc: '气压充足，罐体、接口及法兰无泄漏', opts: ['正常', '异常'] },
+  { no: 6,  name: '管道渗漏、锈蚀情况',     desc: '无渗漏水，无严重锈蚀，无结露滴水', opts: ['正常', '异常'] },
+  { no: 7,  name: '阀门开关是否正确',       desc: '常开、常闭阀门状态明确，标识清晰，无半开半关', opts: ['正确', '错误'], bad: '错误' },
+  { no: 8,  name: '控制柜指示灯是否正常',   desc: '无报警信号，电源、运行、故障指示灯显示正常', opts: ['正常', '异常'] },
+  { no: 9,  name: '自动/手动切换功能是否正常', desc: '切换灵敏可靠，无卡滞、无故障报警', opts: ['正常', '异常'] },
+  { no: 10, name: '泵房内是否清洁、干燥',   desc: '无杂物堆积，地面无积水，排水沟通畅', opts: ['正常', '异常'] },
+  { no: 11, name: '通风、照明情况',         desc: '通风顺畅无异味，照明灯具完好、亮度足够', opts: ['正常', '异常'] },
+  { no: 12, name: '紫外线消毒器工作情况',   desc: '灯管无损坏、无发黑，定时器运行正常', opts: ['正常', '异常'] },
+  { no: 13, name: '备用泵状态是否正常',     desc: '处于随时可启动状态，试运行无异常', opts: ['正常', '异常'] },
+  { no: 14, name: '上次巡查问题是否已整改完毕', desc: '上次巡查登记的问题已处理并确认', opts: ['已处理', '未处理'], bad: '未处理' },
+  { no: 15, name: '其他重要情况',           type: 'area', desc: '无异常可留空', placeholder: '如有其他重要情况、报修事项，请在此说明（选填）' },
+  { no: 16, name: '现场照片',               type: 'photo', desc: '拍泵房整体现场，反映设备运行与环境实际状态', req: true },
+  { no: 17, name: '巡查员',                 type: 'text', req: true, desc: '微信名不一定是实名，请写真实姓名；两人同行时一起写上', placeholder: '请填写本人姓名；有同行的，一起写上（如：张三、李四）' }
+];
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function shootBlock(small, label) {
+  return '<div class="shoot' + (small ? ' small' : '') + '">' +
+           '<span class="cam">📷</span>' +
+           '<span class="txt">' + esc(label || '拍照上传') + '</span>' +
+           '<span class="hint">仅拍照 · 不支持相册</span>' +
+         '</div>';
+}
+
+function head(it, req) {
+  return '<div class="item-head' + (it.desc ? ' has-desc' : '') + '">' +
+           '<span class="no">' + it.no + '</span>' +
+           '<span class="nm">' + esc(it.name) + '</span>' +
+           (req ? '<span class="req">*</span>' : '') +
+         '</div>';
+}
+
+function desc(it) {
+  if (!it.desc) return '';
+  return '<div class="item-desc">' + esc(it.desc) +
+           (it.ref ? '<span class="ref">' + esc(it.ref) + '</span>' : '') +
+         '</div>';
+}
+
+function renderItem(it) {
+  let h = '<div class="item" data-no="' + it.no + '">';
+
+  if (it.type === 'area') {
+    h += head(it, false);
+    h += desc(it);
+    h += '<div class="txt-area"><textarea placeholder="' + esc(it.placeholder) + '"></textarea></div>';
+    h += '</div>';
+    return h;
+  }
+
+  if (it.type === 'photo') {
+    h += head(it, !!it.req);
+    h += desc(it);
+    h += shootBlock(false);
+    h += '</div>';
+    return h;
+  }
+
+  if (it.type === 'text') {
+    h += head(it, !!it.req);
+    h += desc(it);
+    h += '<div class="txt-row"><input type="text" placeholder="' + esc(it.placeholder) + '"></div>';
+    h += '</div>';
+    return h;
+  }
+
+  /* 判断项 */
+  h += head(it, true);
+  h += desc(it);
+  h += '<div class="opts">' +
+         it.opts.map(function (o) {
+           var bad = (o === (it.bad || '异常')) ? ' data-bad="1"' : '';
+           return '<button type="button"' + bad + '>' + esc(o) + '</button>';
+         }).join('') +
+       '</div>';
+  h += '<div class="panel">' +
+         '<div class="p-title">当前：<b class="p-cur">未选择</b>　情况说明与照片</div>' +
+         '<div class="p-line">' +
+           '<span class="p-l">描述</span>' +
+           '<textarea placeholder="请描述当前状态（选填）"></textarea>' +
+         '</div>' +
+         '<div class="p-line">' +
+           '<span class="p-l">照片</span>' +
+           shootBlock(true, '拍照') +
+         '</div>' +
+       '</div>';
+  h += '</div>';
+  return h;
+}
+
+function render() {
+  let h = '<div class="form-head">' +
+            '<div class="ftitle">二次加压生活水泵房日常巡查记录表</div>' +
+            '<div class="fdesc">' + esc(DESC) + '</div>' +
+            '<div class="fmeta">共 17 项 · 预计 2 分钟</div>' +
+          '</div>';
+
+  h += '<div class="auto-block">';
+  AUTO.forEach(function (f) {
+    h += '<div class="auto-row">' +
+           '<span class="auto-l">' + esc(f.label) + '</span>' +
+           '<span class="auto-r">' +
+             '<span class="auto-v">' + esc(f.value) + '</span>' +
+             (f.auto ? '<span class="auto-tag">自动</span>' : '') +
+             (f.note ? '<div class="auto-note">' + esc(f.note) + '</div>' : '') +
+           '</span>' +
+         '</div>';
+  });
+  h += '</div>';
+
+  ITEMS.forEach(function (it) { h += renderItem(it); });
+
+  h += '<button type="button" class="submit">提 交</button>';
+  h += '<div class="foot">预览稿 · 版式与字段确认用<br>不会真实提交</div>';
+  return h;
+}
+
+const screen = document.getElementById('screen');
+screen.innerHTML = render();
+
+screen.addEventListener('click', function (e) {
+  const optBtn = e.target.closest('.opts button');
+  if (optBtn) {
+    const wrap = optBtn.parentElement;
+    const item = optBtn.closest('.item');
+    const panel = item.querySelector('.panel');
+    const cur = panel.querySelector('.p-cur');
+    const val = optBtn.textContent.trim();
+    const isBad = optBtn.hasAttribute('data-bad');
+
+    wrap.querySelectorAll('button').forEach(function (b) { b.classList.remove('on'); });
+    optBtn.classList.add('on');
+
+    panel.classList.add('show');
+    panel.classList.toggle('bad', isBad);
+    cur.textContent = val;
+
+    const ta = panel.querySelector('textarea');
+    ta.placeholder = isBad
+      ? '请说明情况（必填）'
+      : '请描述「' + val + '」状态（选填）';
+
+    const ph = panel.querySelector('.txt');
+    if (ph && !ph.parentElement.classList.contains('filled')) {
+      ph.textContent = isBad ? '现场照片（必填）' : '拍照';
+    }
+
+    item.classList.add('done');
+    return;
+  }
+
+  const shoot = e.target.closest('.shoot');
+  if (shoot) {
+    shoot.classList.toggle('filled');
+    const t = shoot.querySelector('.txt');
+    if (t) {
+      const filled = shoot.classList.contains('filled');
+      if (t.dataset.orig == null) t.dataset.orig = t.textContent;
+      t.textContent = filled ? '已拍照 1 张' : t.dataset.orig;
+    }
+    return;
+  }
+});
+</script>
+
+<section class="labelsec">
+  <div class="lh2">现场标签</div>
+  <p class="lhint">打印后贴到泵房门口，30 × 60 mm，扫码直接进入填写页</p>
+  <div class="labelframe">
+    <img src="label.png" alt="二次加压生活水泵房日常巡查记录表 二维码标签" width="886" height="443">
+  </div>
+  <p class="lmeta">扫码地址：<code>https://qr71.cn/o81kxX/q6PMOST</code></p>
+</section>
+
+<footer class="sitefoot">南路科技 NanluTech · 更新于 2026-12-09</footer>
+
+</body>
+</html>
