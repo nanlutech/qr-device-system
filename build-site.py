@@ -336,6 +336,26 @@ HUB_CSS = """
   }
   .cardlink:hover .go { gap: 10px; }
 
+  /* 卡片底部的「看二维码」直达按钮（不能套在 .cardlink 里） */
+  .cardacts {
+    display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px;
+    padding: 0 20px; margin: 10px 0 0;
+  }
+  .qbtn {
+    grid-column: 2; justify-self: start;
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 11px 18px;
+    font-size: 15px; font-weight: 750; text-decoration: none;
+    color: #fff; background: var(--brand);
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,96,160,.24);
+  }
+  .qbtn:hover { background: #00528a; }
+  @media (max-width: 760px) {
+    .cardacts { grid-template-columns: 1fr; gap: 0; padding: 0; margin: 10px 0 0; }
+    .qbtn { grid-column: 1; justify-self: stretch; justify-content: center; }
+  }
+
   .sitefoot {
     max-width: 1080px;
     margin: 0 auto;
@@ -912,6 +932,238 @@ def build_detail(table):
     return os.path.join(out_dir, "index.html")
 
 
+# ===== 老人友好版二维码页 =====
+# 一屏一张图、字号大、按钮大。核心不是「下载」，而是「看得见 + 能存下来」：
+# 长按保存是主路径，截屏是兜底，两者都能进相册。
+QR_CSS = """
+:root {
+  --ink: #1f2329; --ink2: #41474f; --muted: #7b8794;
+  --line: #e0e5ec; --brand: #0060a0;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: #fff; color: var(--ink);
+  font-family: FONT_STACK;
+  -webkit-text-size-adjust: 100%;
+  padding-bottom: 40px;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px;
+  background: rgba(255,255,255,.96);
+  border-bottom: 1px solid var(--line);
+}
+.topbar a {
+  color: var(--brand); text-decoration: none;
+  font-size: 17px; font-weight: 700;
+  padding: 4px 2px;
+}
+.qwrap { max-width: 600px; margin: 0 auto; padding: 20px 16px 0; }
+.qname {
+  margin: 0 0 6px; font-size: 23px; line-height: 1.35;
+  font-weight: 800; letter-spacing: -.3px;
+}
+.qcode { margin: 0 0 22px; font-size: 15px; color: var(--muted); }
+
+.block { margin: 0 0 34px; }
+.bh {
+  display: flex; align-items: center; gap: 9px;
+  margin: 0 0 6px; font-size: 18px; font-weight: 800;
+}
+.bh .num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--brand); color: #fff; font-size: 15px;
+}
+.bhint { margin: 0 0 14px; font-size: 16px; color: var(--ink2); line-height: 1.6; }
+
+.qimg {
+  display: block; padding: 14px;
+  background: #fff; border: 2px solid var(--line); border-radius: 16px;
+}
+.qimg img {
+  display: block; margin: 0 auto;
+  width: auto; max-width: 100%; max-height: 46vh; height: auto;
+}
+
+.steps {
+  margin: 14px 0 12px; padding: 14px 16px;
+  background: #f2f8fd; border: 1px solid #cfe2f2; border-radius: 12px;
+  font-size: 16px; line-height: 1.9; color: #17405c;
+}
+.steps b { color: #00528a; }
+.steps p { margin: 0; }
+
+.big {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; padding: 18px 20px;
+  font: inherit; font-size: 19px; font-weight: 800;
+  text-decoration: none; color: #fff; background: var(--brand);
+  border: none; border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(0,96,160,.26);
+}
+.big:active { transform: scale(.99); }
+
+.alt { margin: 10px 0 0; font-size: 15px; color: var(--muted); line-height: 1.7; }
+.alt b { color: var(--ink2); }
+
+.tip {
+  margin: 0 0 22px; padding: 14px 16px;
+  font-size: 15px; line-height: 1.8; color: #5b6572;
+  background: #fff; border: 1px dashed #d8e0e9; border-radius: 12px;
+}
+.foot { padding: 6px 16px 30px; text-align: center; font-size: 13px; color: #a7b0ba; }
+
+/* 选择页 */
+.pick { display: grid; gap: 14px; margin: 0 0 26px; padding: 0; list-style: none; }
+.pick a {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px; text-decoration: none; color: inherit;
+  background: #fff; border: 2px solid var(--line); border-radius: 16px;
+}
+.pick a:active { border-color: var(--brand); }
+.pick img {
+  flex: none; width: 132px; height: 66px; object-fit: contain;
+  background: #fafbfc; border: 1px solid var(--line); border-radius: 8px;
+}
+.pick .t { font-size: 17px; font-weight: 800; line-height: 1.4; }
+.pick .s { margin-top: 3px; font-size: 13.5px; color: var(--muted); }
+.pick .chev { margin-left: auto; font-size: 24px; color: #c3cad7; }
+@media (max-width: 430px) {
+  .pick img { width: 104px; height: 52px; }
+  .pick .t { font-size: 16px; }
+}
+""".replace("FONT_STACK", FONT)
+
+
+def build_qr_pages():
+    """qr/<slug>/ 单表大图页 + qr/ 选择页。给不懂操作的人用。"""
+    out_root = os.path.join(ROOT, "qr")
+    if os.path.isdir(out_root):
+        shutil.rmtree(out_root)
+    os.makedirs(out_root)
+
+    tables = [t for t in TABLES if t.get("url")]
+    cards = []
+
+    for t in tables:
+        slug = t["slug"]
+        out_dir = os.path.join(out_root, slug)
+        os.makedirs(out_dir, exist_ok=True)
+        back = "../"  # qr/<slug>/ -> qr/
+        label_href = f"../../downloads/{slug}/label.png?v={BUILD_ID}"
+        logo_href = f"../../downloads/{slug}/qr-logo.png?v={BUILD_ID}"
+        label_arc = f"{t['code']}-{safe_name(t['name'])}-标签-30x60mm.png"
+        logo_arc = f"{t['code']}-{safe_name(t['name'])}-二维码-带logo.png"
+
+        html = f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{t['name']} · 二维码</title>
+<meta name="robots" content="noindex">
+{CACHE_META}
+<style>
+{QR_CSS}
+</style>
+</head>
+<body>
+
+<div class="topbar"><a href="{back}"><span aria-hidden="true">←</span> 返回全部二维码</a></div>
+
+<main class="qwrap">
+  <h1 class="qname">{t['name']}</h1>
+  <p class="qcode">编号 {t['code']} · {t['cadence']}</p>
+
+  <section class="block">
+    <div class="bh"><span class="num">1</span> 打印用（带表名）</div>
+    <p class="bhint">这张是要打印出来贴门口的那张，送印刷店直接印。</p>
+    <a class="qimg" href="{label_href}" target="_blank" rel="noopener">
+      <img src="{label_href}" alt="{t['name']} 标签" width="886" height="443" decoding="async">
+    </a>
+    <div class="steps">
+      <p><b>存到手机相册：</b></p>
+      <p>① 用手指<b>长按</b>上面这张图</p>
+      <p>② 弹出菜单里点「<b>保存图片</b>」</p>
+    </div>
+    <a class="big" href="{label_href}" download="{label_arc}" data-save>保存这张图</a>
+    <p class="alt">存不下来也别急：<b>直接截屏</b>，图片一样会进相册。</p>
+  </section>
+
+  <section class="block">
+    <div class="bh"><span class="num">2</span> 扫码用（方形码）</div>
+    <p class="bhint">只有正方形二维码，需要自己排版时用。</p>
+    <a class="qimg" href="{logo_href}" target="_blank" rel="noopener">
+      <img src="{logo_href}" alt="{t['name']} 二维码" width="1640" height="1640" decoding="async">
+    </a>
+    <div class="steps">
+      <p><b>存到手机相册：</b></p>
+      <p>① 用手指<b>长按</b>上面这张图</p>
+      <p>② 弹出菜单里点「<b>保存图片</b>」</p>
+    </div>
+    <a class="big" href="{logo_href}" download="{logo_arc}" data-save>保存这张二维码</a>
+  </section>
+
+  <p class="tip">点一下图片可以看大图，双指能放大。看不清就把手机横过来。</p>
+</main>
+
+<footer class="foot">南路科技 NanluTech · 更新于 {UPDATED}</footer>
+
+{DL_JS}
+</body>
+</html>
+"""
+        with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(html)
+
+        cards.append(f"""    <li>
+      <a href="{slug}/">
+        <img src="../../downloads/{slug}/label.png?v={BUILD_ID}" alt="{t['name']} 标签预览" loading="lazy">
+        <div>
+          <div class="t">{t['name']}</div>
+          <div class="s">编号 {t['code']}</div>
+        </div>
+        <span class="chev" aria-hidden="true">›</span>
+      </a>
+    </li>""")
+
+    index_html = f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>下载二维码 · 设备巡检</title>
+<meta name="robots" content="noindex">
+{CACHE_META}
+<style>
+{QR_CSS}
+</style>
+</head>
+<body>
+
+<div class="topbar"><a href="../"><span aria-hidden="true">←</span> 返回首页</a></div>
+
+<main class="qwrap">
+  <h1 class="qname">下载二维码</h1>
+  <p class="qcode">点你要的那一张，进去后<b>按住图片</b>选「保存图片」</p>
+
+  <ul class="pick">
+{chr(10).join(cards)}
+  </ul>
+</main>
+
+<footer class="foot">南路科技 NanluTech · 更新于 {UPDATED}</footer>
+
+</body>
+</html>
+"""
+    with open(os.path.join(out_root, "index.html"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(index_html)
+    return len(tables)
+
+
 def build_hub():
     items = []
     for t in TABLES:
@@ -935,6 +1187,7 @@ def build_hub():
           <span class="go">查看手机填写界面 →</span>
         </div>
       </a>
+      {f'<div class="cardacts"><a class="qbtn" href="qr/{t["slug"]}/"><span aria-hidden="true">⬇</span> 看二维码 · 可保存到相册</a></div>' if t.get("url") else ''}
     </li>""")
 
     html = f"""<!DOCTYPE html>
@@ -961,6 +1214,7 @@ def build_hub():
       <div class="badge">示例预览</div>
       <div class="hbtns">
         <a class="dlbtn" href="downloads/"><span aria-hidden="true">⬇</span> 下载二维码</a>
+        <a class="dlbtn" href="qr/"><span aria-hidden="true">📱</span> 手机上看大图</a>
         <button class="refresh" id="refreshBtn" type="button" title="看到的是旧内容？点这里强制重新加载">
           <span class="ri" aria-hidden="true">⟳</span><span class="rt">刷新</span>
         </button>
@@ -993,6 +1247,8 @@ def main():
         print("生成", os.path.relpath(p, ROOT))
     n = build_downloads()
     print(f"生成 downloads/（{n} 张表，含 2 个整包 ZIP）")
+    m = build_qr_pages()
+    print(f"生成 qr/（{m} 张单表大图页 + 选择页）")
     build_hub()
     print("生成 index.html（总览）")
 
