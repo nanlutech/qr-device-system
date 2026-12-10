@@ -10,10 +10,13 @@ import os
 import re
 import shutil
 import datetime
+import zipfile
+from urllib.parse import quote
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CAOLIAO = os.path.join(ROOT, "草料")
 DEMOS = os.path.join(ROOT, "demos")
+DOWNLOADS = os.path.join(ROOT, "downloads")
 UPDATED = "2026-12-10"
 
 # 每次构建生成一个新的版本号，拼到链接上强制绕过浏览器/CDN 缓存
@@ -209,6 +212,21 @@ HUB_CSS = """
     justify-content: space-between; gap: 18px;
     margin-bottom: 20px;
   }
+  .hbtns { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .dlbtn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 9px 16px;
+    font: inherit; font-size: 13px; font-weight: 700;
+    color: #fff; text-decoration: none;
+    background: var(--brand);
+    border: 1px solid var(--brand);
+    border-radius: 999px;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--brand) 26%, transparent);
+    transition: background .16s, transform .12s;
+  }
+  .dlbtn:hover { background: var(--brand-light); border-color: var(--brand-light); }
+  .dlbtn:active { transform: scale(.97); }
   .refresh {
     display: inline-flex; align-items: center; gap: 7px;
     flex-shrink: 0;
@@ -328,6 +346,8 @@ HUB_CSS = """
     .cardlink { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
     .thumb { padding: 8px; }
     .herotop { flex-direction: column-reverse; align-items: stretch; gap: 14px; }
+    .hbtns { flex-wrap: wrap; }
+    .dlbtn { flex: 1; justify-content: center; }
     .refresh { align-self: flex-start; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -373,6 +393,315 @@ HUB_JS = """<script>
 })();
 </script>
 """
+
+
+DL_CSS = """
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: FONT_STACK;
+    color: #1f2329;
+    background: #f4f6f9;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: #0060a0; }
+
+  .sitehead {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 20px;
+    background: rgba(255,255,255,.92);
+    backdrop-filter: saturate(180%) blur(14px);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    border-bottom: 1px solid #e3e8ef;
+    font-size: 13.5px;
+  }
+  .sitehead a {
+    color: #0060a0; text-decoration: none; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .sitehead a:hover { text-decoration: underline; }
+  .sitehead .sep { color: #c3cad4; }
+  .sitehead .here { color: #1f2329; font-weight: 600; }
+
+  .dlwrap { max-width: 1060px; margin: 0 auto; padding: 38px 24px 76px; }
+  .dlwrap h1 {
+    margin: 0 0 10px;
+    font-size: clamp(23px, 3.4vw, 30px);
+    font-weight: 800; letter-spacing: -.4px;
+  }
+  .lead {
+    margin: 0 0 26px; max-width: 46em;
+    font-size: 14.5px; color: #5b6572; line-height: 1.7;
+  }
+
+  /* ===== 一键下载 ===== */
+  .batch {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+    padding: 18px 20px;
+    background: #fff;
+    border: 1px solid #e3e8ef;
+    border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(16,24,40,.05);
+    margin-bottom: 40px;
+  }
+  .bbtn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 11px 20px;
+    font: inherit; font-size: 14px; font-weight: 700;
+    text-decoration: none;
+    border-radius: 9px;
+    border: 1px solid rgba(0,96,160,.3);
+    color: #0060a0; background: #fff;
+    transition: background .16s, border-color .16s, transform .12s;
+  }
+  .bbtn:hover { background: rgba(0,96,160,.06); border-color: #0060a0; }
+  .bbtn:active { transform: scale(.985); }
+  .bbtn.primary {
+    color: #fff; background: #0060a0; border-color: #0060a0;
+    box-shadow: 0 2px 8px rgba(0,96,160,.24);
+  }
+  .bbtn.primary:hover { background: #00528a; }
+  .bhint { font-size: 12.5px; color: #8b96a3; }
+
+  /* ===== 分区 ===== */
+  .sec { margin-bottom: 44px; }
+  .sec-h {
+    display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px;
+    margin: 0 0 5px;
+    font-size: 18px; font-weight: 750; letter-spacing: -.2px;
+  }
+  .sec-h .cnt {
+    font-size: 12px; font-weight: 700; color: #0060a0;
+    padding: 2px 9px; border-radius: 999px;
+    background: rgba(0,96,160,.09);
+  }
+  .sec-p { margin: 0 0 18px; font-size: 13px; color: #868e99; }
+
+  .grid { display: grid; gap: 18px; }
+  .grid.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid.square { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  .cell {
+    margin: 0;
+    display: flex; flex-direction: column;
+    background: #fff;
+    border: 1px solid #e3e8ef;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color .16s, box-shadow .16s, transform .14s;
+  }
+  .cell:hover {
+    border-color: rgba(0,96,160,.4);
+    box-shadow: 0 8px 22px rgba(16,24,40,.08);
+    transform: translateY(-2px);
+  }
+  .cell .pic {
+    display: block;
+    padding: 12px;
+    background: #fafbfc;
+    border-bottom: 1px solid #eef1f5;
+    line-height: 0;
+  }
+  .cell .pic img { display: block; width: 100%; height: auto; border-radius: 3px; }
+  .grid.square .cell .pic img { aspect-ratio: 1 / 1; object-fit: contain; }
+  .cell figcaption {
+    display: flex; flex-direction: column; gap: 3px;
+    padding: 11px 13px 13px;
+  }
+  .cname { font-size: 13.5px; font-weight: 700; line-height: 1.4; }
+  .cmeta {
+    font-size: 11.5px; color: #97a1ac;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .cbtn {
+    align-self: flex-start;
+    margin-top: 7px;
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 13px;
+    font-size: 12.5px; font-weight: 700;
+    text-decoration: none; color: #0060a0;
+    border: 1px solid rgba(0,96,160,.28);
+    border-radius: 999px;
+    background: #fff;
+  }
+  .cbtn:hover { background: rgba(0,96,160,.07); border-color: #0060a0; }
+
+  .note {
+    margin: 8px 0 0;
+    padding: 14px 16px;
+    font-size: 12.5px; color: #8b96a3;
+    background: #fff;
+    border: 1px dashed #d8e0e9;
+    border-radius: 10px;
+    line-height: 1.7;
+  }
+
+  .sitefoot {
+    padding: 22px 24px 40px;
+    text-align: center; font-size: 12px; color: #a2abb6;
+    border-top: 1px solid #e3e8ef;
+  }
+
+  @media (max-width: 760px) {
+    .dlwrap { padding: 26px 16px 56px; }
+    .grid.wide { grid-template-columns: 1fr; }
+    .grid.square { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .batch { padding: 15px 16px; gap: 9px; }
+    .bbtn { width: 100%; justify-content: center; }
+    .bhint { width: 100%; text-align: center; }
+  }
+""".replace("FONT_STACK", FONT)
+
+
+def safe_name(text):
+    """把表名转成安全的文件名片段。"""
+    for ch in ('/', '\\', ':', '*', '?', '"', '<', '>', '|'):
+        text = text.replace(ch, '-')
+    return text
+
+
+def make_zip(path, items):
+    """把若干 (磁盘路径, 包内文件名) 打包成 zip。"""
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        for src, arc in items:
+            z.write(src, arc)
+    return path
+
+
+def build_downloads():
+    """生成 downloads/：单张下载页 + 两个整包 ZIP。"""
+    if os.path.isdir(DOWNLOADS):
+        shutil.rmtree(DOWNLOADS)
+    os.makedirs(DOWNLOADS)
+
+    tables = [t for t in TABLES if t.get("url")]
+
+    label_items, logo_items = [], []
+    label_cards, logo_cards = [], []
+
+    for t in tables:
+        folder = os.path.join(CAOLIAO, t["folder"])
+        out_dir = os.path.join(DOWNLOADS, t["slug"])
+        os.makedirs(out_dir, exist_ok=True)
+        base = f"{t['code']}-{safe_name(t['name'])}"
+
+        # 现场标签 886x443
+        lab_src = os.path.join(folder, "标签.png")
+        if not os.path.exists(lab_src):
+            raise SystemExit(f"缺少标签图：{lab_src}")
+        lab_dst = os.path.join(out_dir, "label.png")
+        shutil.copyfile(lab_src, lab_dst)
+        lab_arc = base + "-标签-30x60mm.png"
+        label_items.append((lab_dst, lab_arc))
+        label_cards.append(f"""      <figure class="cell">
+        <a class="pic" href="{t['slug']}/label.png?v={BUILD_ID}" download="{lab_arc}">
+          <img src="{t['slug']}/label.png?v={BUILD_ID}" alt="{t['name']} 二维码标签" width="886" height="443" loading="lazy">
+        </a>
+        <figcaption>
+          <div class="cname">{t['name']}</div>
+          <div class="cmeta">{t['code']} · 886 × 443 px · 30 × 60 mm</div>
+          <a class="cbtn" href="{t['slug']}/label.png?v={BUILD_ID}" download="{lab_arc}">下载标签</a>
+        </figcaption>
+      </figure>""")
+
+        # 带 logo 二维码 1640x1640
+        logo_src = os.path.join(folder, "二维码-带logo.png")
+        if not os.path.exists(logo_src):
+            raise SystemExit(f"缺少带 logo 二维码：{logo_src}")
+        logo_dst = os.path.join(out_dir, "qr-logo.png")
+        shutil.copyfile(logo_src, logo_dst)
+        logo_arc = base + "-二维码-带logo.png"
+        logo_items.append((logo_dst, logo_arc))
+        logo_cards.append(f"""      <figure class="cell">
+        <a class="pic" href="{t['slug']}/qr-logo.png?v={BUILD_ID}" download="{logo_arc}">
+          <img src="{t['slug']}/qr-logo.png?v={BUILD_ID}" alt="{t['name']} 带 Logo 二维码" width="1640" height="1640" loading="lazy">
+        </a>
+        <figcaption>
+          <div class="cname">{t['name']}</div>
+          <div class="cmeta">{t['code']} · 1640 × 1640 px</div>
+          <a class="cbtn" href="{t['slug']}/qr-logo.png?v={BUILD_ID}" download="{logo_arc}">下载二维码</a>
+        </figcaption>
+      </figure>""")
+
+    zip_label_name = "全部标签-30x60mm.zip"
+    zip_logo_name = "全部带logo二维码.zip"
+    make_zip(os.path.join(DOWNLOADS, zip_label_name), label_items)
+    make_zip(os.path.join(DOWNLOADS, zip_logo_name), logo_items)
+
+    n = len(tables)
+    pending = [t for t in TABLES if not t.get("url")]
+    pending_note = ""
+    if pending:
+        names = "、".join(f"{t['code']} {t['name']}" for t in pending)
+        pending_note = (
+            f'\n  <p class="note">另有 {len(pending)} 张表尚未建表出码：{names}。'
+            "出码后会自动出现在本页，无需改链接。</p>"
+        )
+
+    html = f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>二维码下载 · 设备巡检</title>
+<meta name="robots" content="noindex">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<style>
+{DL_CSS}
+</style>
+</head>
+<body>
+
+<header class="sitehead">
+  <a href="../"><span aria-hidden="true">←</span> 全部表格</a>
+  <span class="sep">/</span>
+  <span class="here">二维码下载</span>
+</header>
+
+<main class="dlwrap">
+  <h1>二维码下载</h1>
+  <p class="lead">每张表提供两种图：<b>现场标签</b>是排好版的 30 × 60 mm 成品图，可直接送印刷；<b>带 Logo 二维码</b>是正方形单码，需要自己排版时用。点图片或「下载」按钮保存单张，也可以整包下载。</p>
+
+  <div class="batch">
+    <a class="bbtn primary" href="{quote(zip_label_name)}" download="{zip_label_name}">
+      <span aria-hidden="true">⬇</span> 一键下载全部标签（{n} 张）
+    </a>
+    <a class="bbtn" href="{quote(zip_logo_name)}" download="{zip_logo_name}">
+      <span aria-hidden="true">⬇</span> 一键下载全部带 Logo 二维码（{n} 张）
+    </a>
+    <span class="bhint">整包为 ZIP，解压即用</span>
+  </div>
+
+  <section class="sec">
+    <h2 class="sec-h">现场标签 <span class="cnt">{n} 张</span></h2>
+    <p class="sec-p">886 × 443 px（约 375 DPI），对应 30 × 60 mm。打印时按 30 × 60 mm 实际尺寸输出，过塑后贴到机房门口。</p>
+    <div class="grid wide">
+{chr(10).join(label_cards)}
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2 class="sec-h">带 Logo 二维码 <span class="cnt">{n} 张</span></h2>
+    <p class="sec-p">1640 × 1640 px 正方形，中间嵌公司 Logo。做指引牌、说明卡、公众号推文时用这张，放大到 20 cm 依旧清晰。</p>
+    <div class="grid square">
+{chr(10).join(logo_cards)}
+    </div>
+  </section>
+{pending_note}
+</main>
+
+<footer class="sitefoot">南路科技 NanluTech · 更新于 {UPDATED}</footer>
+
+</body>
+</html>
+"""
+    with open(os.path.join(DOWNLOADS, "index.html"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(html)
+    return n
 
 
 def strip_side_notes(html, name):
@@ -517,9 +846,12 @@ def build_hub():
   <header class="hero">
     <div class="herotop">
       <div class="badge">示例预览</div>
-      <button class="refresh" id="refreshBtn" type="button" title="看到的是旧内容？点这里强制重新加载">
-        <span class="ri" aria-hidden="true">⟳</span><span class="rt">刷新</span>
-      </button>
+      <div class="hbtns">
+        <a class="dlbtn" href="downloads/"><span aria-hidden="true">⬇</span> 下载二维码</a>
+        <button class="refresh" id="refreshBtn" type="button" title="看到的是旧内容？点这里强制重新加载">
+          <span class="ri" aria-hidden="true">⟳</span><span class="rt">刷新</span>
+        </button>
+      </div>
     </div>
     <h1>设备巡检二维码</h1>
     <p>每张巡检表在手机上的实际填写界面，部分表格附有现场张贴的二维码标签。点开任意一张查看完整效果。</p>
@@ -546,6 +878,8 @@ def main():
     for t in TABLES:
         p = build_detail(t)
         print("生成", os.path.relpath(p, ROOT))
+    n = build_downloads()
+    print(f"生成 downloads/（{n} 张表，含 2 个整包 ZIP）")
     build_hub()
     print("生成 index.html（总览）")
 

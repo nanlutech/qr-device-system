@@ -51,6 +51,21 @@
     justify-content: space-between; gap: 18px;
     margin-bottom: 20px;
   }
+  .hbtns { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .dlbtn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 9px 16px;
+    font: inherit; font-size: 13px; font-weight: 700;
+    color: #fff; text-decoration: none;
+    background: var(--brand);
+    border: 1px solid var(--brand);
+    border-radius: 999px;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--brand) 26%, transparent);
+    transition: background .16s, transform .12s;
+  }
+  .dlbtn:hover { background: var(--brand-light); border-color: var(--brand-light); }
+  .dlbtn:active { transform: scale(.97); }
   .refresh {
     display: inline-flex; align-items: center; gap: 7px;
     flex-shrink: 0;
@@ -170,6 +185,8 @@
     .cardlink { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
     .thumb { padding: 8px; }
     .herotop { flex-direction: column-reverse; align-items: stretch; gap: 14px; }
+    .hbtns { flex-wrap: wrap; }
+    .dlbtn { flex: 1; justify-content: center; }
     .refresh { align-self: flex-start; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -184,9 +201,12 @@
   <header class="hero">
     <div class="herotop">
       <div class="badge">示例预览</div>
-      <button class="refresh" id="refreshBtn" type="button" title="看到的是旧内容？点这里强制重新加载">
-        <span class="ri" aria-hidden="true">⟳</span><span class="rt">刷新</span>
-      </button>
+      <div class="hbtns">
+        <a class="dlbtn" href="downloads/"><span aria-hidden="true">⬇</span> 下载二维码</a>
+        <button class="refresh" id="refreshBtn" type="button" title="看到的是旧内容？点这里强制重新加载">
+          <span class="ri" aria-hidden="true">⟳</span><span class="rt">刷新</span>
+        </button>
+      </div>
     </div>
     <h1>设备巡检二维码</h1>
     <p>每张巡检表在手机上的实际填写界面，部分表格附有现场张贴的二维码标签。点开任意一张查看完整效果。</p>
@@ -194,8 +214,8 @@
 
   <ul class="grid">
     <li>
-      <a class="cardlink" href="demos/d6/?v=20261210110942">
-        <div class="thumb"><img src="demos/d6/label.png?v=20261210110942" alt="消防水泵房日检记录表 标签预览" loading="lazy"></div>
+      <a class="cardlink" href="demos/d6/?v=20261210140637">
+        <div class="thumb"><img src="demos/d6/label.png?v=20261210140637" alt="消防水泵房日检记录表 标签预览" loading="lazy"></div>
         <div>
           <h2>消防水泵房日检记录表</h2>
           <div class="cardmeta">
@@ -208,8 +228,8 @@
       </a>
     </li>
     <li>
-      <a class="cardlink" href="demos/d7/?v=20261210110942">
-        <div class="thumb"><img src="demos/d7/label.png?v=20261210110942" alt="生活水泵房日检记录表 标签预览" loading="lazy"></div>
+      <a class="cardlink" href="demos/d7/?v=20261210140637">
+        <div class="thumb"><img src="demos/d7/label.png?v=20261210140637" alt="生活水泵房日检记录表 标签预览" loading="lazy"></div>
         <div>
           <h2>生活水泵房日检记录表</h2>
           <div class="cardmeta">
@@ -222,8 +242,8 @@
       </a>
     </li>
     <li>
-      <a class="cardlink" href="demos/d10/?v=20261210110942">
-        <div class="thumb"><img src="demos/d10/label.png?v=20261210110942" alt="二次加压生活水泵房日常巡查记录表 标签预览" loading="lazy"></div>
+      <a class="cardlink" href="demos/d10/?v=20261210140637">
+        <div class="thumb"><img src="demos/d10/label.png?v=20261210140637" alt="二次加压生活水泵房日常巡查记录表 标签预览" loading="lazy"></div>
         <div>
           <h2>二次加压生活水泵房日常巡查记录表</h2>
           <div class="cardmeta">
@@ -236,7 +256,7 @@
       </a>
     </li>
     <li>
-      <a class="cardlink" href="demos/d11/?v=20261210110942">
+      <a class="cardlink" href="demos/d11/?v=20261210140637">
         <div class="thumb preview"><span class="tp-ic">📱</span><span class="tp-t">手机填写界面</span><span class="tp-s">点开查看完整表单</span></div>
         <div>
           <h2>1号高配房/配电房日检记录表</h2>
@@ -250,7 +270,7 @@
       </a>
     </li>
     <li>
-      <a class="cardlink" href="demos/d12/?v=20261210110942">
+      <a class="cardlink" href="demos/d12/?v=20261210140637">
         <div class="thumb preview"><span class="tp-ic">📱</span><span class="tp-t">手机填写界面</span><span class="tp-s">点开查看完整表单</span></div>
         <div>
           <h2>2号高配房/配电房日检记录表</h2>
