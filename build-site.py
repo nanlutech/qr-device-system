@@ -686,7 +686,7 @@ def build_downloads():
 
   <section class="sec">
     <h2 class="sec-h">带 Logo 二维码 <span class="cnt">{n} 张</span></h2>
-    <p class="sec-p">1640 × 1640 px 正方形，中间嵌公司 Logo。做指引牌、说明卡、公众号推文时用这张，放大到 20 cm 依旧清晰。</p>
+    <p class="sec-p">1640 × 1640 px 正方形，中间嵌公司 Logo。</p>
     <div class="grid square">
 {chr(10).join(logo_cards)}
     </div>
