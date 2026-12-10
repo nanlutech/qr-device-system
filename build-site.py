@@ -22,6 +22,9 @@ UPDATED = "2026-12-10"
 # 每次构建生成一个新的版本号，拼到链接上强制绕过浏览器/CDN 缓存
 BUILD_ID = datetime.datetime.now().strftime("%Y%m%d%H%M%S")
 
+# ZIP 内文件时间戳固定，保证「内容不变则打包字节不变」
+ZIP_EPOCH = (2020, 1, 1, 0, 0, 0)
+
 TABLES = [
     {
         "code": "D6",
@@ -563,10 +566,18 @@ def safe_name(text):
 
 
 def make_zip(path, items):
-    """把若干 (磁盘路径, 包内文件名) 打包成 zip。"""
+    """把若干 (磁盘路径, 包内文件名) 打包成 zip。
+
+    时间戳写死，不取源文件 mtime：图片内容没变时，重新打包得到的字节完全一致，
+    git 里就不会反复出现无意义的二进制变更（每次约 270 KB，纯属垃圾增长）。
+    """
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         for src, arc in items:
-            z.write(src, arc)
+            info = zipfile.ZipInfo(arc, date_time=ZIP_EPOCH)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            with open(src, "rb") as f:
+                z.writestr(info, f.read())
     return path
 
 
