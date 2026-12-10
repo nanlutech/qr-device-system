@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2号高配房/配电房日检记录表 · 扫码填写预览</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #eceef1;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    color: #1f2329;
+    line-height: 1.5;
+  }
+
+  .shell {
+    display: flex;
+    gap: 48px;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 24px 80px;
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+
+  /* ---------- 左侧说明 ---------- */
+  .side {
+    width: 430px;
+    flex-shrink: 0;
+    padding-top: 6px;
+  }
+  .side h1 {
+    margin: 0 0 4px;
+    font-size: 20px;
+    font-weight: 650;
+    letter-spacing: .3px;
+  }
+  .side .sub {
+    margin: 0 0 22px;
+    font-size: 12.5px;
+    color: #868e99;
+  }
+  .card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(16,24,40,.06), 0 1px 2px rgba(16,24,40,.04);
+  }
+  .card h2 {
+    margin: 0 0 10px;
+    font-size: 13px;
+    font-weight: 650;
+    color: #3f4650;
+    letter-spacing: .4px;
+  }
+  .card ol, .card ul { margin: 0; padding-left: 18px; }
+  .card li {
+    font-size: 12.5px;
+    color: #5b636e;
+    margin-bottom: 5px;
+    line-height: 1.65;
+  }
+  .card li:last-child { margin-bottom: 0; }
+  .card li b { color: #1f2329; font-weight: 600; }
+  .card p { margin: 0 0 8px; font-size: 12.5px; color: #5b636e; line-height: 1.7; }
+  .card p:last-child { margin-bottom: 0; }
+  .hl { color: #1677ff; font-weight: 600; }
+  .warn {
+    background: #fff8e6;
+    border-left: 3px solid #ffb020;
+    border-radius: 4px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #7a5800;
+    line-height: 1.7;
+  }
+  .warn b { color: #5c4100; }
+  .warn + .warn { margin-top: 10px; }
+  .qbox {
+    background: #f4f8ff;
+    border-left: 3px solid #1677ff;
+    border-radius: 4px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #33526f;
+    line-height: 1.7;
+  }
+  .qbox + .qbox { margin-top: 10px; }
+
+  /* 选项速查表 */
+  .tbl { width: 100%; border-collapse: collapse; }
+  .tbl th, .tbl td {
+    font-size: 11.5px;
+    text-align: left;
+    padding: 5px 4px;
+    border-bottom: 1px solid #f0f2f5;
+    color: #5b636e;
+    vertical-align: top;
+  }
+  .tbl th {
+    font-weight: 600;
+    color: #3f4650;
+    font-size: 11px;
+    background: #fafbfc;
+  }
+  .tbl td:first-child { width: 20px; color: #9aa2ae; }
+  .tbl td:nth-child(2) { width: 130px; color: #1f2329; }
+  .tbl .op { color: #1677ff; }
+  .tbl .op-s { color: #d93026; }
+
+  /* ---------- 手机 ---------- */
+  .stage { flex-shrink: 0; }
+  .phone {
+    width: 390px;
+    height: 800px;
+    background: #fff;
+    border: 9px solid #16181c;
+    border-radius: 38px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 20px 44px rgba(16,24,40,.18);
+  }
+  .statusbar {
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    font-size: 11px;
+    color: #6b7280;
+    background: #f7f8fa;
+    border-bottom: 1px solid #eef0f3;
+    user-select: none;
+  }
+  .screen {
+    height: calc(100% - 28px);
+    overflow-y: auto;
+    background: #f2f3f5;
+    scrollbar-width: thin;
+  }
+  .screen::-webkit-scrollbar { width: 5px; }
+  .screen::-webkit-scrollbar-thumb { background: #c9ced6; border-radius: 3px; }
+
+  .form-head {
+    background: #fff;
+    padding: 17px 15px 15px;
+    border-bottom: 1px solid #eef0f3;
+  }
+  .ftitle { font-size: 17.5px; font-weight: 600; line-height: 1.4; }
+  .fdesc { margin-top: 7px; font-size: 12.5px; color: #8a929c; line-height: 1.6; }
+  .fmeta {
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    color: #1677ff;
+    background: #eef5ff;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  /* 自动带入字段 */
+  .auto-block {
+    background: #fff;
+    border-bottom: 8px solid #f2f3f5;
+    padding: 4px 15px 12px;
+  }
+  .auto-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid #f4f5f7;
+  }
+  .auto-row:last-child { border-bottom: none; }
+  .auto-l { font-size: 13.5px; color: #4a515b; flex-shrink: 0; }
+  .auto-r { text-align: right; }
+  .auto-v { font-size: 13.5px; color: #1f2329; font-weight: 500; }
+  .auto-tag {
+    display: inline-block;
+    font-size: 10px;
+    color: #12864a;
+    background: #e6f7ec;
+    padding: 1px 6px;
+    border-radius: 3px;
+    margin-left: 6px;
+    vertical-align: 1px;
+    font-weight: 500;
+  }
+  .auto-note { font-size: 11px; color: #a0a6b0; margin-top: 2px; }
+
+  /* ---------- 检查项 ---------- */
+  .item {
+    background: #fff;
+    padding: 14px 15px 15px;
+    border-bottom: 1px solid #f0f2f5;
+  }
+  .item-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .item-head.has-desc { margin-bottom: 5px; }
+  .no {
+    flex-shrink: 0;
+    width: 19px;
+    height: 19px;
+    border-radius: 5px;
+    background: #f0f3f7;
+    color: #6b7480;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  .item.done .no { background: #e6f7ec; color: #12864a; }
+  .nm { font-size: 14px; font-weight: 500; color: #1f2329; }
+  .req { color: #f5222d; font-weight: 600; margin-left: -4px; }
+
+  /* 检查项下方的标准 / 要求（= 草料字段说明） */
+  .item-desc {
+    margin: 0 0 11px 27px;
+    padding-left: 8px;
+    border-left: 2px solid #e6ebf2;
+    font-size: 11.5px;
+    color: #8a929c;
+    line-height: 1.6;
+  }
+  .item-desc .ref {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 0 6px;
+    border-radius: 3px;
+    background: #f1f5fa;
+    color: #58708c;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .2px;
+    vertical-align: 1px;
+  }
+
+  /* 选项 */
+  .opts { display: flex; gap: 9px; }
+  .opts button {
+    flex: 1;
+    height: 40px;
+    border: 1px solid #dcdfe5;
+    border-radius: 6px;
+    background: #fff;
+    color: #4a515b;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: .13s;
+    font-family: inherit;
+  }
+  .opts button:hover { border-color: #a8bcd4; }
+  .opts button.on {
+    background: #1677ff;
+    border-color: #1677ff;
+    color: #fff;
+    font-weight: 500;
+  }
+  .opts button.on[data-bad="1"] {
+    background: #f5222d;
+    border-color: #f5222d;
+  }
+
+  /* 展开面板 */
+  .panel {
+    margin-top: 11px;
+    padding: 11px 12px 12px;
+    background: #f7f9fc;
+    border: 1px solid #e4ebf3;
+    border-radius: 7px;
+    display: none;
+  }
+  .panel.show { display: block; }
+  .panel.bad { background: #fff8f8; border-color: #ffdcdc; }
+  .p-title {
+    font-size: 12px;
+    color: #5b636e;
+    margin-bottom: 9px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .p-title b { color: #1677ff; font-weight: 600; }
+  .panel.bad .p-title b { color: #d93026; }
+  .p-line { display: flex; align-items: flex-start; gap: 10px; }
+  .p-line + .p-line { margin-top: 9px; }
+  .p-l {
+    font-size: 12.5px;
+    color: #6b7480;
+    width: 58px;
+    flex-shrink: 0;
+    padding-top: 9px;
+  }
+  .panel textarea {
+    flex: 1;
+    min-height: 58px;
+    border: 1px solid #dde3ea;
+    border-radius: 6px;
+    padding: 9px 10px;
+    font-size: 12.5px;
+    font-family: inherit;
+    resize: vertical;
+    background: #fff;
+    color: #1f2329;
+    outline: none;
+    line-height: 1.6;
+  }
+  .panel textarea:focus { border-color: #9dc0e2; }
+  .panel.bad textarea { border-color: #ffd0d0; }
+  .panel.bad textarea:focus { border-color: #f5a3a3; }
+
+  /* 拍照框 */
+  .shoot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    width: 100%;
+    min-height: 78px;
+    border: 1px dashed #cfd5dd;
+    border-radius: 7px;
+    background: #fafbfc;
+    color: #8a929c;
+    font-size: 12.5px;
+    cursor: pointer;
+    user-select: none;
+    transition: .14s;
+    margin-top: 9px;
+  }
+  .shoot:hover { border-color: #9db9d6; background: #f5f9fd; }
+  .shoot .cam { font-size: 19px; line-height: 1.1; }
+  .shoot .hint { font-size: 10.5px; color: #b6bcc6; }
+  .shoot.small { min-height: 66px; width: 104px; flex-shrink: 0; margin-top: 0; }
+  .shoot.filled {
+    border-style: solid;
+    border-color: #7fb2e0;
+    background: linear-gradient(135deg, #dfeaf5, #c6ddf1);
+    color: #33638f;
+    font-weight: 500;
+  }
+  .shoot.filled .hint { color: #6a90b3; }
+
+  /* 文本 */
+  .txt-row {
+    display: flex;
+    align-items: center;
+    border: 1px solid #e3e6eb;
+    border-radius: 6px;
+    background: #fafbfc;
+    padding: 0 12px;
+    height: 40px;
+  }
+  .txt-row:focus-within { border-color: #7fb2e0; background: #fff; }
+  .txt-row input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 14px;
+    font-family: inherit;
+    color: #1f2329;
+  }
+  .txt-row input::placeholder { color: #b6bcc6; }
+
+  /* 多行文本 */
+  .txt-area {
+    border: 1px solid #e3e6eb;
+    border-radius: 6px;
+    background: #fafbfc;
+    padding: 9px 11px;
+  }
+  .txt-area:focus-within { border-color: #7fb2e0; background: #fff; }
+  .txt-area textarea {
+    width: 100%;
+    min-height: 68px;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 13px;
+    font-family: inherit;
+    color: #1f2329;
+    resize: vertical;
+    line-height: 1.6;
+  }
+  .txt-area textarea::placeholder { color: #b6bcc6; }
+
+  .submit {
+    display: block;
+    width: calc(100% - 30px);
+    margin: 18px 15px 12px;
+    height: 46px;
+    border: none;
+    border-radius: 7px;
+    background: #1677ff;
+    color: #fff;
+    font-size: 15.5px;
+    font-weight: 500;
+    letter-spacing: 4px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: .15s;
+  }
+  .submit:hover { background: #0f68e0; }
+  .foot {
+    text-align: center;
+    font-size: 10.5px;
+    color: #b6bcc6;
+    padding: 0 15px 22px;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 940px) {
+    .shell { flex-direction: column; align-items: center; gap: 28px; padding: 26px 16px 60px; }
+    .side { width: 100%; max-width: 390px; order: 2; }
+    .stage { order: 1; }
+  }
+
+  /* ===== 站点头部 ===== */
+  .sitehead {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 20px;
+    background: rgba(255,255,255,.9);
+    backdrop-filter: saturate(180%) blur(14px);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    border-bottom: 1px solid #e3e8ef;
+    font-size: 13.5px;
+  }
+  .sitehead a {
+    color: #0060a0; text-decoration: none; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .sitehead a:hover { text-decoration: underline; }
+  .sitehead .sep { color: #c3cad4; }
+  .sitehead .here { color: #1f2329; font-weight: 600; }
+  .sitehead .code {
+    margin-left: auto;
+    padding: 2px 9px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; letter-spacing: .3px;
+    color: #0060a0; background: rgba(0,96,160,.1);
+    border: 1px solid rgba(0,96,160,.2);
+  }
+
+  /* 详情页刷新按钮 */
+  .mini-refresh {
+    margin-left: auto;
+    flex-shrink: 0;
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 12px;
+    font: inherit; font-size: 12.5px; font-weight: 700;
+    color: #0060a0;
+    background: #fff;
+    border: 1px solid rgba(0,96,160,.28);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .16s, border-color .16s;
+  }
+  .mini-refresh:hover { background: rgba(0,96,160,.07); border-color: #0060a0; }
+  .mini-refresh:active { transform: scale(.97); }
+  .sitehead .code { margin-left: 0; }
+
+  /* 手机预览区收紧底部留白 */
+  .shell { padding-bottom: 26px; }
+
+  /* ===== 标签区 ===== */
+  .labelsec {
+    max-width: 960px; margin: 0 auto;
+    padding: 6px 24px 56px;
+    text-align: center;
+  }
+  .labelsec .lh2 {
+    font-size: 17px; font-weight: 700; letter-spacing: .2px;
+    margin: 0 0 6px; color: #1f2329;
+  }
+  .labelsec .lhint {
+    margin: 0 0 20px; font-size: 12.5px; color: #868e99;
+  }
+  .labelframe {
+    display: inline-block;
+    padding: 14px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(16,24,40,.07), 0 8px 24px rgba(16,24,40,.05);
+  }
+  .labelframe img {
+    display: block; width: min(886px, 76vw); height: auto; border-radius: 4px;
+  }
+  .lmeta {
+    margin: 18px 0 0; font-size: 12.5px; color: #868e99;
+  }
+  .lmeta code {
+    padding: 2px 7px; border-radius: 5px;
+    background: #f2f4f7; color: #4a5c6b;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+  }
+
+  /* ===== 页脚 ===== */
+  .sitefoot {
+    padding: 22px 24px 40px;
+    text-align: center;
+    font-size: 12px;
+    color: #a2abb6;
+    border-top: 1px solid #e3e8ef;
+  }
+
+  /* ===== 窄屏 ===== */
+  @media (max-width: 460px) {
+    .phone { width: 340px; height: 720px; border-width: 7px; border-radius: 32px; }
+    .sitehead { padding: 10px 14px; font-size: 12.5px; }
+    .labelsec { padding: 6px 14px 44px; }
+    .labelframe img { width: 88vw; }
+  }
+
+</style>
+<style>
+
+  /* ---------- 班别 ---------- */
+  .shift-pick { display: inline-flex; gap: 6px; justify-content: flex-end; }
+  .shift-pick button {
+    font: inherit; font-size: 12.5px; padding: 4px 13px;
+    border-radius: 7px; border: 1px solid #d7dbe2;
+    background: #fff; color: #4a515b; cursor: pointer; transition: .15s;
+  }
+  .shift-pick button:hover { border-color: #a8c6ea; }
+  .shift-pick button.on {
+    border-color: #1677ff; background: #eaf3ff; color: #0f68e0; font-weight: 600;
+  }
+  .shift-more {
+    margin-top: 5px; font-size: 10.5px; color: #1677ff;
+    cursor: pointer; user-select: none;
+  }
+  .shift-more:hover { text-decoration: underline; }
+  .shift-input { margin-top: 6px; display: none; }
+  .shift-input.show { display: block; }
+  .shift-input input {
+    width: 140px; font: inherit; font-size: 12.5px; padding: 4px 8px;
+    border: 1px solid #d7dbe2; border-radius: 7px; text-align: right;
+  }
+  .shift-input input:focus { outline: none; border-color: #1677ff; }
+
+  /* ---------- 只勾选、不展开的项 ---------- */
+  .opts.pick-only { margin-top: 4px; }
+  .item.picked .no { background: #1677ff; color: #fff; }
+
+  /* ---------- 实测项 ---------- */
+  .panel .p-title .tip { color: #9aa2ae; font-weight: 400; }
+  .panel .p-title .must { color: #d93026; font-weight: 600; }
+
+</style>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+</head>
+<body>
+<header class="sitehead">
+  <a href="../../"><span aria-hidden="true">←</span> 全部表格</a>
+  <span class="sep">/</span>
+  <span class="here">2号高配房/配电房日检记录表</span>
+  <button class="mini-refresh" id="miniRefresh" type="button" title="强制重新加载，绕过缓存">
+    <span aria-hidden="true">⟳</span> 刷新
+  </button>
+  <span class="code">D12</span>
+</header>
+
+
+
+<div class="shell">
+
+  <div class="stage">
+    <div class="phone">
+      <div class="statusbar"><span>09:26</span><span>●●● ᯤ ▮</span></div>
+      <div class="screen" id="screen"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const DESC = '白班、晚班各填 1 次，各扫各的码。各项按实际情况选择，异常请拍照并说明；高压、低压、温度三项填实测数值。';
+
+const AUTO = [
+  { label: '项目名称', value: '蓝印时尚广场（2号配电房）' },
+  { label: '填写人', value: '微信名', auto: true, note: '扫码时自动带入微信名' },
+  { label: '班别', type: 'shift', note: '选本次班别，都不是可手工填写' },
+  { label: '检查日期', value: '2026年12月10日', auto: true, note: '自动获取填表当日' }
+];
+
+const ITEMS = [
+  { no: 1, kind: 'pick', name: '变压器运行台数', desc: '本机房共 2 台变压器，勾选本班实际投入运行的台数', opts: ['1 台', '2 台'] },
+  { no: 2, kind: 'measured', name: '变压器高压检查', desc: '高压侧额定 10kV，允许偏差 ±7%；填写实测电压，几台变压器运行就拍几张照片', ref: '10kV ±7%', photo_req: true, photo_label: '高压侧铭牌/仪表', placeholder: '例：1# 10.4kV　2# 10.3kV' },
+  { no: 3, kind: 'measured', name: '变压器低压检查', desc: '低压侧额定 400V，允许偏差 ±7%；填写实测电压，几台变压器运行就拍几张照片', ref: '400V ±7%', photo_req: true, photo_label: '低压侧仪表', placeholder: '例：1# 402V　2# 400V' },
+  { no: 4, kind: 'measured', name: '变压器温度检查', desc: '变压器温度不高于 65℃，A、B、C 三相温度差不超过 10℃', ref: '≤65℃　三相温差≤10℃', photo_req: false, photo_label: '测温枪读数（选填）', placeholder: '例：1# A 48℃　B 49℃　C 47℃' },
+  { no: 5, kind: 'bad', name: '变压器风扇', desc: '风扇运转正常，无异响、无卡阻（本项选填）', opts: ['正常', '异常'], optional: true },
+  { no: 6, kind: 'bad', name: '配电柜柜面', desc: '柜面无变形、无灼痕，柜门关闭到位', opts: ['正常', '异常'] },
+  { no: 7, kind: 'bad', name: '各指示灯', desc: '电源、运行、故障等指示灯显示正常，无异常报警', opts: ['正常', '异常'] },
+  { no: 8, kind: 'bad', name: '补偿柜', desc: '电容补偿投切正常，无异味、无鼓包', opts: ['正常', '异常'] },
+  { no: 9, kind: 'bad', name: '开关标识', desc: '开关编号与标识清晰，与实际回路一致', opts: ['正常', '异常'] },
+  { no: 10, kind: 'bad', name: '接地装置', desc: '接地线连接牢固，无锈蚀、无断开', opts: ['正常', '异常'] },
+  { no: 11, kind: 'bad', name: '卫生情况', desc: '柜前柜后无杂物，地面清洁无积尘', opts: ['完好', '异常'] },
+  { no: 12, kind: 'bad', name: '照明情况', desc: '灯具完好，照度满足巡视要求', opts: ['完好', '异常'] },
+  { no: 13, kind: 'bad', name: '挡鼠板', desc: '挡鼠板齐全、安装到位，无缺失', opts: ['完好', '异常'] },
+  { no: 14, kind: 'photo-desc', name: '现场整体照片', desc: '拍配电房整体现场，反映设备运行与环境实际状态' },
+  { no: 15, kind: 'text', name: '巡查人', desc: '微信名不一定是实名，请写真实姓名；两人同行时一起写上', placeholder: '请填写本人姓名；有同行的，一起写上（如：张三、李四）' }
+];
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function itemHead(it, req) {
+  return '<div class="item-head' + (it.desc ? ' has-desc' : '') + '">' +
+           '<span class="no">' + it.no + '</span>' +
+           '<span class="nm">' + esc(it.name) + '</span>' +
+           (req ? '<span class="req">*</span>' : '') +
+         '</div>';
+}
+
+function itemDesc(it) {
+  if (!it.desc) return '';
+  return '<div class="item-desc">' + esc(it.desc) +
+           (it.ref ? '<span class="ref">' + esc(it.ref) + '</span>' : '') +
+         '</div>';
+}
+
+function shootBlock(small, label) {
+  return '<div class="shoot' + (small ? ' small' : '') + '">' +
+           '<span class="cam">📷</span>' +
+           '<span class="txt">' + esc(label || '拍照上传') + '</span>' +
+           '<span class="hint">仅拍照 · 不支持相册</span>' +
+         '</div>';
+}
+
+function renderItem(it) {
+  let h = '<div class="item" data-no="' + it.no + '">';
+
+  if (it.kind === 'pick') {
+    h += itemHead(it, true);
+    h += itemDesc(it);
+    h += '<div class="opts pick-only">' +
+           it.opts.map(function (o) {
+             return '<button type="button">' + esc(o) + '</button>';
+           }).join('') +
+         '</div>' + '</div>';
+    return h;
+  }
+
+  if (it.kind === 'measured') {
+    const pn = it.photo_req
+      ? '<span class="must">照片必填</span>'
+      : '<span class="tip">照片选填</span>';
+    h += itemHead(it, true);
+    h += itemDesc(it);
+    h += '<div class="panel show">' +
+           '<div class="p-title">实测记录 <b>描述必填</b>　' + pn + '</div>' +
+           '<div class="p-line"><span class="p-l">描述</span>' +
+             '<textarea placeholder="' + esc(it.placeholder) + '"></textarea></div>' +
+           '<div class="p-line"><span class="p-l">照片</span>' +
+             shootBlock(true, it.photo_label || '拍照') + '</div>' +
+         '</div>' + '</div>';
+    return h;
+  }
+
+  if (it.kind === 'photo-desc') {
+    h += itemHead(it, true);
+    h += itemDesc(it);
+    h += '<div class="panel show">' +
+           '<div class="p-title">现场整体照片 <b>必填</b></div>' +
+           '<div class="p-line"><span class="p-l">照片</span>' +
+             shootBlock(true, '拍配电房整体现场') + '</div>' +
+           '<div class="p-line"><span class="p-l">描述</span>' +
+             '<textarea placeholder="可补充说明现场情况（选填）"></textarea></div>' +
+         '</div>' + '</div>';
+    return h;
+  }
+
+  if (it.kind === 'text') {
+    h += itemHead(it, true);
+    h += itemDesc(it);
+    h += '<div class="txt-row"><input type="text" placeholder="' +
+           esc(it.placeholder) + '"></div>' + '</div>';
+    return h;
+  }
+
+  /* 判断项 */
+  const badVal = it.bad || '异常';
+  h += itemHead(it, !it.optional);
+  h += itemDesc(it);
+  h += '<div class="opts">' +
+         it.opts.map(function (o) {
+           const bad = (o === badVal) ? ' data-bad="1"' : '';
+           return '<button type="button"' + bad + '>' + esc(o) + '</button>';
+         }).join('') +
+       '</div>';
+  h += '<div class="panel">' +
+         '<div class="p-title">当前：<b class="p-cur">未选择</b>　情况说明与照片' +
+           (it.optional ? ' <span class="tip">本项选填</span>' : '') +
+         '</div>' +
+         '<div class="p-line"><span class="p-l">描述</span>' +
+           '<textarea placeholder="请描述当前状态（选填）"></textarea></div>' +
+         '<div class="p-line"><span class="p-l">照片</span>' +
+           shootBlock(true, '拍照') + '</div>' +
+       '</div>' + '</div>';
+  return h;
+}
+
+function render() {
+  let h = '<div class="form-head">' +
+            '<div class="ftitle">2号高配房/配电房日检记录表</div>' +
+            '<div class="fdesc">' + esc(DESC) + '</div>' +
+            '<div class="fmeta">共 15 项 · 每班填 1 次 · 预计 3 分钟</div>' +
+          '</div>';
+
+  h += '<div class="auto-block">';
+  AUTO.forEach(function (f) {
+    h += '<div class="auto-row">' +
+           '<span class="auto-l">' + esc(f.label) + '</span>' +
+           '<span class="auto-r">';
+    if (f.type === 'shift') {
+      h += '<span class="shift-pick">' +
+             '<button type="button" data-shift="白班">白班</button>' +
+             '<button type="button" data-shift="晚班">晚班</button>' +
+           '</span>' +
+           '<div class="shift-more" id="shiftMore">都不是？手工填写</div>' +
+           '<div class="shift-input" id="shiftInput">' +
+             '<input type="text" placeholder="如：中班、夜班">' +
+           '</div>';
+    } else {
+      h += '<span class="auto-v">' + esc(f.value) + '</span>' +
+           (f.auto ? '<span class="auto-tag">自动</span>' : '');
+    }
+    if (f.note) {
+      h += '<div class="auto-note">' + esc(f.note) + '</div>';
+    }
+    h += '</span></div>';
+  });
+  h += '</div>';
+
+  ITEMS.forEach(function (it) { h += renderItem(it); });
+
+  h += '<button type="button" class="submit">提 交</button>';
+  h += '<div class="foot">预览稿 · 版式与字段确认用<br>不会真实提交</div>';
+  return h;
+}
+
+const screen = document.getElementById('screen');
+screen.innerHTML = render();
+
+screen.addEventListener('click', function (e) {
+  const shiftBtn = e.target.closest('[data-shift]');
+  if (shiftBtn) {
+    const wrap = shiftBtn.parentElement;
+    wrap.querySelectorAll('button').forEach(function (b) { b.classList.remove('on'); });
+    shiftBtn.classList.add('on');
+    const inp = document.getElementById('shiftInput');
+    if (inp) {
+      inp.classList.remove('show');
+      inp.querySelector('input').value = '';
+    }
+    return;
+  }
+
+  if (e.target.id === 'shiftMore') {
+    const box = document.getElementById('shiftInput');
+    box.classList.toggle('show');
+    if (box.classList.contains('show')) {
+      box.querySelector('input').focus();
+      document.querySelectorAll('.shift-pick button').forEach(function (b) {
+        b.classList.remove('on');
+      });
+    }
+    return;
+  }
+
+  const optBtn = e.target.closest('.opts button');
+  if (optBtn) {
+    const wrap = optBtn.parentElement;
+    const item = optBtn.closest('.item');
+    wrap.querySelectorAll('button').forEach(function (b) { b.classList.remove('on'); });
+    optBtn.classList.add('on');
+
+    if (wrap.classList.contains('pick-only')) {
+      item.classList.add('picked');
+      return;
+    }
+
+    const panel = item.querySelector('.panel');
+    const cur = panel.querySelector('.p-cur');
+    const val = optBtn.textContent.trim();
+    const isBad = optBtn.hasAttribute('data-bad');
+
+    panel.classList.add('show');
+    panel.classList.toggle('bad', isBad);
+    cur.textContent = val;
+
+    const ta = panel.querySelector('textarea');
+    ta.placeholder = isBad
+      ? '请说明情况（必填）'
+      : '请描述「' + val + '」状态（选填）';
+
+    const ph = panel.querySelector('.txt');
+    if (ph && !ph.parentElement.classList.contains('filled')) {
+      ph.textContent = isBad ? '现场照片（必填）' : '拍照';
+    }
+
+    item.classList.add('done');
+    return;
+  }
+
+  const shoot = e.target.closest('.shoot');
+  if (shoot) {
+    shoot.classList.toggle('filled');
+    const t = shoot.querySelector('.txt');
+    if (t) {
+      const filled = shoot.classList.contains('filled');
+      if (t.dataset.orig == null) t.dataset.orig = t.textContent;
+      t.textContent = filled ? '已拍照 1 张' : t.dataset.orig;
+    }
+    return;
+  }
+});
+</script>
+
+<footer class="sitefoot">南路科技 NanluTech · 表单预览 · 更新于 2026-12-10</footer>
+<script>
+(function () {
+  var b = document.getElementById('miniRefresh');
+  if (!b) return;
+  b.addEventListener('click', function () {
+    document.getElementById('miniRefresh').textContent = '刷新中';
+    location.replace(location.pathname + '?v=' + Date.now());
+  });
+})();
+</script>
+
+</body>
+</html>

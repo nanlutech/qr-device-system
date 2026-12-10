@@ -7,6 +7,9 @@
 <meta name="description" content="设备巡检表扫码填写界面与现场二维码标签的示例预览。">
 <meta name="theme-color" content="#0060A0">
 <meta name="robots" content="noindex">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <style>
 
   :root {
@@ -42,7 +45,34 @@
   }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 64px 24px 40px; }
 
-  .hero { margin-bottom: 46px; }
+  /* ===== 强制刷新按钮 ===== */
+  .herotop {
+    display: flex; align-items: flex-start;
+    justify-content: space-between; gap: 18px;
+    margin-bottom: 20px;
+  }
+  .refresh {
+    display: inline-flex; align-items: center; gap: 7px;
+    flex-shrink: 0;
+    padding: 8px 15px;
+    font: inherit; font-size: 13px; font-weight: 700;
+    color: var(--brand);
+    background: var(--card);
+    border: 1px solid color-mix(in srgb, var(--brand) 34%, var(--line));
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .16s, border-color .16s, transform .12s;
+  }
+  .refresh:hover {
+    background: color-mix(in srgb, var(--brand) 8%, var(--card));
+    border-color: var(--brand);
+  }
+  .refresh:active { transform: scale(.97); }
+  .refresh .ri { font-size: 15px; line-height: 1; display: inline-block; }
+  .refresh.busy .ri { animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .hero { margin-bottom: 34px; }
   .badge {
     display: inline-flex; align-items: center; gap: 7px;
     padding: 5px 13px; border-radius: 999px;
@@ -92,6 +122,18 @@
   }
   .thumb img { display: block; width: 100%; height: auto; border-radius: 4px; }
 
+  .thumb.preview {
+    display: flex; flex-direction: column; gap: 5px;
+    align-items: center; justify-content: center;
+    min-height: 130px;
+    background: linear-gradient(180deg, #f7fafd, #eef4fa);
+    border-style: dashed;
+    border-color: #cfdbe8;
+  }
+  .thumb.preview .tp-ic { font-size: 26px; line-height: 1; filter: saturate(.85); }
+  .thumb.preview .tp-t { font-size: 13px; font-weight: 700; color: #5b7186; }
+  .thumb.preview .tp-s { font-size: 11.5px; color: #93a3b3; }
+
   .cardlink h2 {
     margin: 0 0 6px; font-size: 18.5px; font-weight: 750; letter-spacing: -.2px;
   }
@@ -127,6 +169,8 @@
     .wrap { padding: 40px 18px 28px; }
     .cardlink { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
     .thumb { padding: 8px; }
+    .herotop { flex-direction: column-reverse; align-items: stretch; gap: 14px; }
+    .refresh { align-self: flex-start; }
   }
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
@@ -138,15 +182,20 @@
 
 <main class="wrap">
   <header class="hero">
-    <div class="badge">示例预览</div>
+    <div class="herotop">
+      <div class="badge">示例预览</div>
+      <button class="refresh" id="refreshBtn" type="button" title="看到的是旧内容？点这里强制重新加载">
+        <span class="ri" aria-hidden="true">⟳</span><span class="rt">刷新</span>
+      </button>
+    </div>
     <h1>设备巡检二维码</h1>
-    <p>每张巡检表在手机上的实际填写界面，以及对应打印张贴的二维码标签。点开任意一张查看完整效果。</p>
+    <p>每张巡检表在手机上的实际填写界面，部分表格附有现场张贴的二维码标签。点开任意一张查看完整效果。</p>
   </header>
 
   <ul class="grid">
     <li>
-      <a class="cardlink" href="demos/d6/">
-        <div class="thumb"><img src="demos/d6/label.png" alt="消防水泵房日检记录表 标签预览" loading="lazy"></div>
+      <a class="cardlink" href="demos/d6/?v=20261210110942">
+        <div class="thumb"><img src="demos/d6/label.png?v=20261210110942" alt="消防水泵房日检记录表 标签预览" loading="lazy"></div>
         <div>
           <h2>消防水泵房日检记录表</h2>
           <div class="cardmeta">
@@ -159,8 +208,8 @@
       </a>
     </li>
     <li>
-      <a class="cardlink" href="demos/d7/">
-        <div class="thumb"><img src="demos/d7/label.png" alt="生活水泵房日检记录表 标签预览" loading="lazy"></div>
+      <a class="cardlink" href="demos/d7/?v=20261210110942">
+        <div class="thumb"><img src="demos/d7/label.png?v=20261210110942" alt="生活水泵房日检记录表 标签预览" loading="lazy"></div>
         <div>
           <h2>生活水泵房日检记录表</h2>
           <div class="cardmeta">
@@ -173,8 +222,8 @@
       </a>
     </li>
     <li>
-      <a class="cardlink" href="demos/d10/">
-        <div class="thumb"><img src="demos/d10/label.png" alt="二次加压生活水泵房日常巡查记录表 标签预览" loading="lazy"></div>
+      <a class="cardlink" href="demos/d10/?v=20261210110942">
+        <div class="thumb"><img src="demos/d10/label.png?v=20261210110942" alt="二次加压生活水泵房日常巡查记录表 标签预览" loading="lazy"></div>
         <div>
           <h2>二次加压生活水泵房日常巡查记录表</h2>
           <div class="cardmeta">
@@ -186,10 +235,60 @@
         </div>
       </a>
     </li>
+    <li>
+      <a class="cardlink" href="demos/d11/?v=20261210110942">
+        <div class="thumb preview"><span class="tp-ic">📱</span><span class="tp-t">手机填写界面</span><span class="tp-s">点开查看完整表单</span></div>
+        <div>
+          <h2>1号高配房/配电房日检记录表</h2>
+          <div class="cardmeta">
+            <span class="tag">编号 D11</span>
+            <span class="tag plain">每日 · 白班/晚班各 1 次</span>
+          </div>
+          <p class="desc">15 个检查项，表头带班别（白班/晚班）。变压器高压 10kV ±7%、低压 400V ±7%、温度 ≤65℃ 三项填实测值，本机房 4 台变压器，运行几台拍几张。</p>
+          <span class="go">查看手机填写界面 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="cardlink" href="demos/d12/?v=20261210110942">
+        <div class="thumb preview"><span class="tp-ic">📱</span><span class="tp-t">手机填写界面</span><span class="tp-s">点开查看完整表单</span></div>
+        <div>
+          <h2>2号高配房/配电房日检记录表</h2>
+          <div class="cardmeta">
+            <span class="tag">编号 D12</span>
+            <span class="tag plain">每日 · 白班/晚班各 1 次</span>
+          </div>
+          <p class="desc">与 1 号高配房内容完全一致，仅变压器运行台数不同（本机房 2 台，可选 1 台或 2 台）。</p>
+          <span class="go">查看手机填写界面 →</span>
+        </div>
+      </a>
+    </li>
   </ul>
 </main>
 
-<footer class="sitefoot">南路科技 NanluTech · 更新于 2026-12-09</footer>
+<footer class="sitefoot">南路科技 NanluTech · 更新于 2026-12-10</footer>
+
+<script>
+(function () {
+  var btn = document.getElementById('refreshBtn');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    btn.classList.add('busy');
+    btn.querySelector('.rt').textContent = '刷新中';
+    // 绕过缓存：换一个带时间戳的地址重新加载
+    location.replace(location.pathname + '?v=' + Date.now());
+  });
+
+  // 从缓存返回（按了浏览器后退）时，把按钮文字恢复
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) {
+      btn.classList.remove('busy');
+      btn.querySelector('.rt').textContent = '刷新';
+    }
+  });
+})();
+</script>
+
 
 </body>
 </html>

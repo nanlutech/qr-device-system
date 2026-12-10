@@ -9,11 +9,15 @@
 import os
 import re
 import shutil
+import datetime
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CAOLIAO = os.path.join(ROOT, "草料")
 DEMOS = os.path.join(ROOT, "demos")
-UPDATED = "2026-12-09"
+UPDATED = "2026-12-10"
+
+# 每次构建生成一个新的版本号，拼到链接上强制绕过浏览器/CDN 缓存
+BUILD_ID = datetime.datetime.now().strftime("%Y%m%d%H%M%S")
 
 TABLES = [
     {
@@ -42,6 +46,24 @@ TABLES = [
         "cadence": "每周至少 1 次",
         "desc": "14 个检查项，检查项下方直接标注标准与参数（≤65℃、0.3~0.6MPa 等），异常须拍照说明。",
         "url": "https://qr71.cn/o81kxX/q6PMOST",
+    },
+    {
+        "code": "D11",
+        "slug": "d11",
+        "folder": "D11-1号高配房配电房日检记录表",
+        "name": "1号高配房/配电房日检记录表",
+        "cadence": "每日 · 白班/晚班各 1 次",
+        "desc": "15 个检查项，表头带班别（白班/晚班）。变压器高压 10kV ±7%、低压 400V ±7%、温度 ≤65℃ 三项填实测值，本机房 4 台变压器，运行几台拍几张。",
+        "url": "",
+    },
+    {
+        "code": "D12",
+        "slug": "d12",
+        "folder": "D12-2号高配房配电房日检记录表",
+        "name": "2号高配房/配电房日检记录表",
+        "cadence": "每日 · 白班/晚班各 1 次",
+        "desc": "与 1 号高配房内容完全一致，仅变压器运行台数不同（本机房 2 台，可选 1 台或 2 台）。",
+        "url": "",
     },
 ]
 
@@ -74,6 +96,24 @@ DETAIL_EXTRA_CSS = """
     color: #0060a0; background: rgba(0,96,160,.1);
     border: 1px solid rgba(0,96,160,.2);
   }
+
+  /* 详情页刷新按钮 */
+  .mini-refresh {
+    margin-left: auto;
+    flex-shrink: 0;
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 12px;
+    font: inherit; font-size: 12.5px; font-weight: 700;
+    color: #0060a0;
+    background: #fff;
+    border: 1px solid rgba(0,96,160,.28);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .16s, border-color .16s;
+  }
+  .mini-refresh:hover { background: rgba(0,96,160,.07); border-color: #0060a0; }
+  .mini-refresh:active { transform: scale(.97); }
+  .sitehead .code { margin-left: 0; }
 
   /* 手机预览区收紧底部留白 */
   .shell { padding-bottom: 26px; }
@@ -163,7 +203,34 @@ HUB_CSS = """
   }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 64px 24px 40px; }
 
-  .hero { margin-bottom: 46px; }
+  /* ===== 强制刷新按钮 ===== */
+  .herotop {
+    display: flex; align-items: flex-start;
+    justify-content: space-between; gap: 18px;
+    margin-bottom: 20px;
+  }
+  .refresh {
+    display: inline-flex; align-items: center; gap: 7px;
+    flex-shrink: 0;
+    padding: 8px 15px;
+    font: inherit; font-size: 13px; font-weight: 700;
+    color: var(--brand);
+    background: var(--card);
+    border: 1px solid color-mix(in srgb, var(--brand) 34%, var(--line));
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .16s, border-color .16s, transform .12s;
+  }
+  .refresh:hover {
+    background: color-mix(in srgb, var(--brand) 8%, var(--card));
+    border-color: var(--brand);
+  }
+  .refresh:active { transform: scale(.97); }
+  .refresh .ri { font-size: 15px; line-height: 1; display: inline-block; }
+  .refresh.busy .ri { animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .hero { margin-bottom: 34px; }
   .badge {
     display: inline-flex; align-items: center; gap: 7px;
     padding: 5px 13px; border-radius: 999px;
@@ -213,6 +280,18 @@ HUB_CSS = """
   }
   .thumb img { display: block; width: 100%; height: auto; border-radius: 4px; }
 
+  .thumb.preview {
+    display: flex; flex-direction: column; gap: 5px;
+    align-items: center; justify-content: center;
+    min-height: 130px;
+    background: linear-gradient(180deg, #f7fafd, #eef4fa);
+    border-style: dashed;
+    border-color: #cfdbe8;
+  }
+  .thumb.preview .tp-ic { font-size: 26px; line-height: 1; filter: saturate(.85); }
+  .thumb.preview .tp-t { font-size: 13px; font-weight: 700; color: #5b7186; }
+  .thumb.preview .tp-s { font-size: 11.5px; color: #93a3b3; }
+
   .cardlink h2 {
     margin: 0 0 6px; font-size: 18.5px; font-weight: 750; letter-spacing: -.2px;
   }
@@ -248,11 +327,52 @@ HUB_CSS = """
     .wrap { padding: 40px 18px 28px; }
     .cardlink { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
     .thumb { padding: 8px; }
+    .herotop { flex-direction: column-reverse; align-items: stretch; gap: 14px; }
+    .refresh { align-self: flex-start; }
   }
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
   }
 """.replace("FONT_STACK", FONT)
+
+
+CACHE_META = """<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">"""
+
+REFRESH_JS = """<script>
+(function () {
+  var b = document.getElementById('miniRefresh');
+  if (!b) return;
+  b.addEventListener('click', function () {
+    document.getElementById('miniRefresh').textContent = '刷新中';
+    location.replace(location.pathname + '?v=' + Date.now());
+  });
+})();
+</script>
+"""
+
+HUB_JS = """<script>
+(function () {
+  var btn = document.getElementById('refreshBtn');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    btn.classList.add('busy');
+    btn.querySelector('.rt').textContent = '刷新中';
+    // 绕过缓存：换一个带时间戳的地址重新加载
+    location.replace(location.pathname + '?v=' + Date.now());
+  });
+
+  // 从缓存返回（按了浏览器后退）时，把按钮文字恢复
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) {
+      btn.classList.remove('busy');
+      btn.querySelector('.rt').textContent = '刷新';
+    }
+  });
+})();
+</script>
+"""
 
 
 def strip_side_notes(html, name):
@@ -295,31 +415,44 @@ def build_detail(table):
         raise SystemExit(f"{table['name']}: 找不到 </style>")
     html = html.replace("</style>", DETAIL_EXTRA_CSS + "\n</style>", 1)
 
+    # 禁止缓存，避免领导看到旧版
+    if "</head>" in html:
+        html = html.replace("</head>", CACHE_META + "\n</head>", 1)
+
     head = f"""<header class="sitehead">
   <a href="../../"><span aria-hidden="true">←</span> 全部表格</a>
   <span class="sep">/</span>
   <span class="here">{table['name']}</span>
+  <button class="mini-refresh" id="miniRefresh" type="button" title="强制重新加载，绕过缓存">
+    <span aria-hidden="true">⟳</span> 刷新
+  </button>
   <span class="code">{table['code']}</span>
 </header>
 
 """
-    tail = f"""
+    label_ok = bool(table.get("url"))
+    if label_ok:
+        tail = f"""
 <section class="labelsec">
   <div class="lh2">现场标签</div>
-  <p class="lhint">打印后贴到泵房门口，30 × 60 mm，扫码直接进入填写页</p>
+  <p class="lhint">打印后贴到配电房门口，30 × 60 mm，扫码直接进入填写页</p>
   <div class="labelframe">
-    <img src="label.png" alt="{table['name']} 二维码标签" width="886" height="443">
+    <img src="label.png?v={BUILD_ID}" alt="{table['name']} 二维码标签" width="886" height="443">
   </div>
   <p class="lmeta">扫码地址：<code>{table['url']}</code></p>
 </section>
 
 <footer class="sitefoot">南路科技 NanluTech · 更新于 {UPDATED}</footer>
 """
+    else:
+        tail = f"""
+<footer class="sitefoot">南路科技 NanluTech · 表单预览 · 更新于 {UPDATED}</footer>
+"""
 
     if "<body>" not in html:
         raise SystemExit(f"{table['name']}: 找不到 <body>")
     html = html.replace("<body>", "<body>\n" + head, 1)
-    html = html.replace("</body>", tail + "\n</body>", 1)
+    html = html.replace("</body>", tail + REFRESH_JS + "\n</body>", 1)
 
     out_dir = os.path.join(DEMOS, table["slug"])
     os.makedirs(out_dir, exist_ok=True)
@@ -327,18 +460,29 @@ def build_detail(table):
         f.write(html)
 
     label_src = os.path.join(CAOLIAO, table["folder"], "标签.png")
-    if not os.path.exists(label_src):
-        raise SystemExit(f"缺少标签图：{label_src}")
-    shutil.copyfile(label_src, os.path.join(out_dir, "label.png"))
+    label_dst = os.path.join(out_dir, "label.png")
+    if label_ok:
+        if not os.path.exists(label_src):
+            raise SystemExit(f"缺少标签图：{label_src}")
+        shutil.copyfile(label_src, label_dst)
+    elif os.path.exists(label_dst):
+        os.remove(label_dst)
     return os.path.join(out_dir, "index.html")
 
 
 def build_hub():
     items = []
     for t in TABLES:
+        if t.get("url"):
+            thumb = (f'<div class="thumb"><img src="demos/{t["slug"]}/label.png?v={BUILD_ID}" '
+                     f'alt="{t["name"]} 标签预览" loading="lazy"></div>')
+        else:
+            thumb = (f'<div class="thumb preview"><span class="tp-ic">📱</span>'
+                     f'<span class="tp-t">手机填写界面</span>'
+                     f'<span class="tp-s">点开查看完整表单</span></div>')
         items.append(f"""    <li>
-      <a class="cardlink" href="demos/{t['slug']}/">
-        <div class="thumb"><img src="demos/{t['slug']}/label.png" alt="{t['name']} 标签预览" loading="lazy"></div>
+      <a class="cardlink" href="demos/{t['slug']}/?v={BUILD_ID}">
+        {thumb}
         <div>
           <h2>{t['name']}</h2>
           <div class="cardmeta">
@@ -360,6 +504,9 @@ def build_hub():
 <meta name="description" content="设备巡检表扫码填写界面与现场二维码标签的示例预览。">
 <meta name="theme-color" content="#0060A0">
 <meta name="robots" content="noindex">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <style>
 {HUB_CSS}
 </style>
@@ -368,9 +515,14 @@ def build_hub():
 
 <main class="wrap">
   <header class="hero">
-    <div class="badge">示例预览</div>
+    <div class="herotop">
+      <div class="badge">示例预览</div>
+      <button class="refresh" id="refreshBtn" type="button" title="看到的是旧内容？点这里强制重新加载">
+        <span class="ri" aria-hidden="true">⟳</span><span class="rt">刷新</span>
+      </button>
+    </div>
     <h1>设备巡检二维码</h1>
-    <p>每张巡检表在手机上的实际填写界面，以及对应打印张贴的二维码标签。点开任意一张查看完整效果。</p>
+    <p>每张巡检表在手机上的实际填写界面，部分表格附有现场张贴的二维码标签。点开任意一张查看完整效果。</p>
   </header>
 
   <ul class="grid">
@@ -379,6 +531,8 @@ def build_hub():
 </main>
 
 <footer class="sitefoot">南路科技 NanluTech · 更新于 {UPDATED}</footer>
+
+{HUB_JS}
 
 </body>
 </html>
