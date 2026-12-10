@@ -9,7 +9,6 @@ import os
 import re
 import shutil
 import datetime
-
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CAOLIAO = os.path.join(ROOT, "草料")
 DEMOS = os.path.join(ROOT, "demos")
@@ -20,11 +19,16 @@ BUILD_ID = datetime.datetime.now().strftime("%Y%m%d%H%M%S")
 
 # 只列要展示的表；顺序即页面顺序
 TABLES = [
-    {"slug": "d6", "folder": "D6-消防水泵房日检记录表", "name": "消防水泵房日检记录表"},
-    {"slug": "d7", "folder": "D7-生活水泵房日检记录表", "name": "生活水泵房日检记录表"},
-    {"slug": "d10", "folder": "D10-二次加压生活水泵房日常巡查记录表", "name": "二次加压生活水泵房日常巡查记录表"},
-    {"slug": "d11", "folder": "D11-1号高配房配电房日检记录表", "name": "1号高配房/配电房日检记录表"},
-    {"slug": "d12", "folder": "D12-2号高配房配电房日检记录表", "name": "2号高配房/配电房日检记录表"},
+    {"slug": "d6", "folder": "D6-消防水泵房日检记录表", "name": "消防水泵房日检记录表",
+     "url": "https://qr61.cn/o81kxX/qGqRPZw"},
+    {"slug": "d7", "folder": "D7-生活水泵房日检记录表", "name": "生活水泵房日检记录表",
+     "url": "https://qr71.cn/o81kxX/qUFRvk3"},
+    {"slug": "d10", "folder": "D10-二次加压生活水泵房日常巡查记录表", "name": "二次加压生活水泵房日常巡查记录表",
+     "url": "https://qr71.cn/o81kxX/q6PMOST"},
+    {"slug": "d11", "folder": "D11-1号高配房配电房日检记录表", "name": "1号高配房/配电房日检记录表",
+     "url": "https://qr71.cn/o81kxX/qxaJzOD"},
+    {"slug": "d12", "folder": "D12-2号高配房配电房日检记录表", "name": "2号高配房/配电房日检记录表",
+     "url": "https://qr71.cn/o81kxX/qvOjkzP"},
 ]
 
 FONT = ('-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", '
@@ -66,9 +70,46 @@ DETAIL_EXTRA_CSS = """
   /* 预览区收紧底部留白 */
   .shell { padding-bottom: 26px; }
 
+  /* 页面最下方的现场标签 */
+  .labelsec {
+    max-width: 960px; margin: 0 auto;
+    padding: 40px 24px 56px;
+    text-align: center;
+    border-top: 1px solid #eef1f5;
+  }
+  .labelsec h2 {
+    margin: 0 0 18px;
+    font-size: 16px; font-weight: 700; color: #41474f; letter-spacing: .2px;
+  }
+  .labelframe {
+    display: inline-block;
+    padding: 14px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(16,24,40,.07), 0 8px 24px rgba(16,24,40,.05);
+  }
+  .labelframe img {
+    display: block; width: min(886px, 78vw); height: auto; border-radius: 4px;
+  }
+  .labelmeta {
+    margin: 14px 0 0; font-size: 12.5px; color: #868e99;
+  }
+  .labelmeta code {
+    padding: 2px 7px; border-radius: 5px;
+    background: #f2f4f7; color: #4a5c6b;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+  }
+  .sitefoot {
+    padding: 20px 24px 36px;
+    text-align: center; font-size: 12px; color: #a2abb6;
+  }
+
   @media (max-width: 460px) {
     .phone { width: 340px; height: 720px; border-width: 7px; border-radius: 32px; }
     .sitehead { padding: 10px 14px; font-size: 12.5px; }
+    .labelsec { padding: 28px 14px 40px; }
+    .labelframe img { width: 88vw; }
   }
 """.replace("FONT_STACK", FONT)
 
@@ -189,7 +230,15 @@ def build_detail(table):
 </header>
 
 """
-    tail = """
+    tail = f"""
+<section class="labelsec">
+  <h2>现场标签</h2>
+  <div class="labelframe">
+    <img src="label.png?v={BUILD_ID}" alt="{table['name']} 二维码标签" width="886" height="443" loading="lazy" decoding="async">
+  </div>
+  <p class="labelmeta">扫码地址：<code>{table['url']}</code></p>
+</section>
+
 <footer class="sitefoot">南路科技 NanluTech</footer>
 """
 
@@ -203,6 +252,11 @@ def build_detail(table):
     out = os.path.join(out_dir, "index.html")
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write(html)
+
+    label_src = os.path.join(CAOLIAO, table["folder"], "标签.png")
+    if not os.path.exists(label_src):
+        raise SystemExit(f"缺少标签图：{label_src}")
+    shutil.copyfile(label_src, os.path.join(out_dir, "label.png"))
     return out
 
 

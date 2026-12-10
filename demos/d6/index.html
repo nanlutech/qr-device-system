@@ -418,9 +418,46 @@
   /* 预览区收紧底部留白 */
   .shell { padding-bottom: 26px; }
 
+  /* 页面最下方的现场标签 */
+  .labelsec {
+    max-width: 960px; margin: 0 auto;
+    padding: 40px 24px 56px;
+    text-align: center;
+    border-top: 1px solid #eef1f5;
+  }
+  .labelsec h2 {
+    margin: 0 0 18px;
+    font-size: 16px; font-weight: 700; color: #41474f; letter-spacing: .2px;
+  }
+  .labelframe {
+    display: inline-block;
+    padding: 14px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(16,24,40,.07), 0 8px 24px rgba(16,24,40,.05);
+  }
+  .labelframe img {
+    display: block; width: min(886px, 78vw); height: auto; border-radius: 4px;
+  }
+  .labelmeta {
+    margin: 14px 0 0; font-size: 12.5px; color: #868e99;
+  }
+  .labelmeta code {
+    padding: 2px 7px; border-radius: 5px;
+    background: #f2f4f7; color: #4a5c6b;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+  }
+  .sitefoot {
+    padding: 20px 24px 36px;
+    text-align: center; font-size: 12px; color: #a2abb6;
+  }
+
   @media (max-width: 460px) {
     .phone { width: 340px; height: 720px; border-width: 7px; border-radius: 32px; }
     .sitehead { padding: 10px 14px; font-size: 12.5px; }
+    .labelsec { padding: 28px 14px 40px; }
+    .labelframe img { width: 88vw; }
   }
 
 </style>
@@ -616,6 +653,14 @@ screen.addEventListener('click', function (e) {
   }
 });
 </script>
+
+<section class="labelsec">
+  <h2>现场标签</h2>
+  <div class="labelframe">
+    <img src="label.png?v=20261210151110" alt="消防水泵房日检记录表 二维码标签" width="886" height="443" loading="lazy" decoding="async">
+  </div>
+  <p class="labelmeta">扫码地址：<code>https://qr61.cn/o81kxX/qGqRPZw</code></p>
+</section>
 
 <footer class="sitefoot">南路科技 NanluTech</footer>
 <script>
