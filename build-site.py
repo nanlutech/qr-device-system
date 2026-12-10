@@ -230,7 +230,15 @@ def build_detail(table):
 </header>
 
 """
-    tail = f"""
+    out_dir = os.path.join(DEMOS, table["slug"])
+    os.makedirs(out_dir, exist_ok=True)
+
+    # 有短链且标签图已出，才在底部放标签；还没出码的表只出填写界面预览
+    label_src = os.path.join(CAOLIAO, table["folder"], "标签.png")
+    label_dst = os.path.join(out_dir, "label.png")
+    if table.get("url") and os.path.exists(label_src):
+        shutil.copyfile(label_src, label_dst)
+        tail = f"""
 <section class="labelsec">
   <h2>现场标签</h2>
   <div class="labelframe">
@@ -241,22 +249,22 @@ def build_detail(table):
 
 <footer class="sitefoot">南路科技 NanluTech</footer>
 """
+    else:
+        print(f"  提示：{'缺 url' if not table.get('url') else '缺标签图'}，{table['name']} 不出标签区")
+        if os.path.exists(label_dst):
+            os.remove(label_dst)
+        tail = """
+<footer class="sitefoot">南路科技 NanluTech</footer>
+"""
 
     if "<body>" not in html:
         raise SystemExit(f"{table['name']}: 找不到 <body>")
     html = html.replace("<body>", "<body>\n" + head, 1)
     html = html.replace("</body>", tail + REFRESH_JS + "\n</body>", 1)
 
-    out_dir = os.path.join(DEMOS, table["slug"])
-    os.makedirs(out_dir, exist_ok=True)
     out = os.path.join(out_dir, "index.html")
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write(html)
-
-    label_src = os.path.join(CAOLIAO, table["folder"], "标签.png")
-    if not os.path.exists(label_src):
-        raise SystemExit(f"缺少标签图：{label_src}")
-    shutil.copyfile(label_src, os.path.join(out_dir, "label.png"))
     return out
 
 

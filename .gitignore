@@ -75,3 +75,7 @@ $RECYCLE.BIN/
 # ===== 原始高清素材（体积大，仅本地留存）=====
 # 页面实际引用 assets/images/ 下的压缩版，原图不提交
 assets/original/
+
+# Python
+__pycache__/
+*.pyc
