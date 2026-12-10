@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>设备巡检二维码 · 示例预览 · 南路科技</title>
-<meta name="description" content="设备巡检表扫码填写界面与现场二维码标签的示例预览。">
+<title>设备巡检表</title>
 <meta name="theme-color" content="#0060A0">
 <meta name="robots" content="noindex">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -12,205 +11,51 @@
 <meta http-equiv="Expires" content="0">
 <style>
 
-  :root {
-    --brand: #0060A0;
-    --brand-light: #1a78b8;
-    --ink: #0f1c26;
-    --ink-soft: #4a5c6b;
-    --ink-mute: #7a8b99;
-    --bg: #ffffff;
-    --bg-soft: #f5f8fb;
-    --line: #e3eaf1;
-    --card: #ffffff;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --ink: #eaf1f7;
-      --ink-soft: #a8bac8;
-      --ink-mute: #7d90a0;
-      --bg: #0b1620;
-      --bg-soft: #101f2b;
-      --line: #1d3242;
-      --card: #0f1d29;
-    }
-  }
   * { box-sizing: border-box; }
   body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
-    color: var(--ink);
-    background: var(--bg);
-    line-height: 1.7;
+    margin: 0; background: #fff; color: #1f2329;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 64px 24px 40px; }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 34px 18px 40px; }
 
-  /* ===== 强制刷新按钮 ===== */
-  .herotop {
-    display: flex; align-items: flex-start;
-    justify-content: space-between; gap: 18px;
-    margin-bottom: 20px;
+  .top {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 22px;
   }
-  .hbtns { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-  .dlbtn {
-    display: inline-flex; align-items: center; gap: 7px;
-    padding: 9px 16px;
-    font: inherit; font-size: 13px; font-weight: 700;
-    color: #fff; text-decoration: none;
-    background: var(--brand);
-    border: 1px solid var(--brand);
-    border-radius: 999px;
-    white-space: nowrap;
-    box-shadow: 0 2px 8px color-mix(in srgb, var(--brand) 26%, transparent);
-    transition: background .16s, transform .12s;
+  .top h1 {
+    margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.3px;
   }
-  .dlbtn:hover { background: var(--brand-light); border-color: var(--brand-light); }
-  .dlbtn:active { transform: scale(.97); }
   .refresh {
-    display: inline-flex; align-items: center; gap: 7px;
-    flex-shrink: 0;
-    padding: 8px 15px;
-    font: inherit; font-size: 13px; font-weight: 700;
-    color: var(--brand);
-    background: var(--card);
-    border: 1px solid color-mix(in srgb, var(--brand) 34%, var(--line));
+    margin-left: auto; flex-shrink: 0;
+    padding: 8px 16px;
+    font: inherit; font-size: 14px; font-weight: 700;
+    color: #0060a0; background: #fff;
+    border: 1px solid rgba(0,96,160,.3);
     border-radius: 999px;
     cursor: pointer;
-    transition: background .16s, border-color .16s, transform .12s;
-  }
-  .refresh:hover {
-    background: color-mix(in srgb, var(--brand) 8%, var(--card));
-    border-color: var(--brand);
   }
   .refresh:active { transform: scale(.97); }
-  .refresh .ri { font-size: 15px; line-height: 1; display: inline-block; }
-  .refresh.busy .ri { animation: spin .8s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
 
-  .hero { margin-bottom: 34px; }
-  .badge {
-    display: inline-flex; align-items: center; gap: 7px;
-    padding: 5px 13px; border-radius: 999px;
-    font-size: 12.5px; font-weight: 700; letter-spacing: .3px;
-    color: var(--brand); background: color-mix(in srgb, var(--brand) 10%, transparent);
-    border: 1px solid color-mix(in srgb, var(--brand) 22%, transparent);
-    margin-bottom: 20px;
-  }
-  .badge::before {
-    content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--brand);
-  }
-  .hero h1 {
-    margin: 0 0 12px;
-    font-size: clamp(26px, 4.4vw, 36px);
-    line-height: 1.25; font-weight: 800; letter-spacing: -.6px;
-  }
-  .hero p {
-    margin: 0; max-width: 40em;
-    color: var(--ink-soft); font-size: 15.5px;
-  }
-
-  .grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 
   .cardlink {
-    display: grid;
-    grid-template-columns: 260px 1fr;
-    gap: 24px;
-    align-items: center;
-    padding: 20px;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    text-decoration: none;
-    color: inherit;
-    transition: border-color .18s, transform .16s, box-shadow .18s;
-  }
-  .cardlink:hover {
-    border-color: color-mix(in srgb, var(--brand) 45%, var(--line));
-    transform: translateY(-2px);
-    box-shadow: 0 10px 28px rgba(16,24,40,.09);
-  }
-  .thumb {
+    display: flex; align-items: center; gap: 12px;
+    padding: 20px 18px;
     background: #fff;
-    border-radius: 10px;
-    padding: 10px;
-    border: 1px solid var(--line);
+    border: 1px solid #e3e8ef;
+    border-radius: 14px;
+    text-decoration: none; color: inherit;
   }
-  .thumb img { display: block; width: 100%; height: auto; border-radius: 4px; }
+  .cardlink:active { border-color: #0060a0; background: #f7fbfe; }
+  .cardlink .name { font-size: 18px; font-weight: 750; line-height: 1.35; }
+  .cardlink .chev { margin-left: auto; font-size: 24px; color: #c3cad7; }
 
-  .thumb.preview {
-    display: flex; flex-direction: column; gap: 5px;
-    align-items: center; justify-content: center;
-    min-height: 130px;
-    background: linear-gradient(180deg, #f7fafd, #eef4fa);
-    border-style: dashed;
-    border-color: #cfdbe8;
-  }
-  .thumb.preview .tp-ic { font-size: 26px; line-height: 1; filter: saturate(.85); }
-  .thumb.preview .tp-t { font-size: 13px; font-weight: 700; color: #5b7186; }
-  .thumb.preview .tp-s { font-size: 11.5px; color: #93a3b3; }
-
-  .cardlink h2 {
-    margin: 0 0 6px; font-size: 18.5px; font-weight: 750; letter-spacing: -.2px;
-  }
-  .cardmeta {
-    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
-  }
-  .tag {
-    padding: 2px 9px; border-radius: 6px;
-    font-size: 11.5px; font-weight: 700; letter-spacing: .3px;
-    color: var(--brand); background: color-mix(in srgb, var(--brand) 9%, transparent);
-  }
-  .tag.plain { color: var(--ink-mute); background: var(--bg-soft); border: 1px solid var(--line); }
-  .cardlink .desc {
-    margin: 0 0 12px; color: var(--ink-soft); font-size: 14px; line-height: 1.65;
-  }
-  .go {
-    display: inline-flex; align-items: center; gap: 6px;
-    font-size: 14px; font-weight: 700; color: var(--brand);
-  }
-  .cardlink:hover .go { gap: 10px; }
-
-  /* 卡片底部的「看二维码」直达按钮（不能套在 .cardlink 里） */
-  .cardacts {
-    display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px;
-    padding: 0 20px; margin: 10px 0 0;
-  }
-  .qbtn {
-    grid-column: 2; justify-self: start;
-    display: inline-flex; align-items: center; gap: 7px;
-    padding: 11px 18px;
-    font-size: 15px; font-weight: 750; text-decoration: none;
-    color: #fff; background: var(--brand);
-    border-radius: 10px;
-    box-shadow: 0 2px 10px rgba(0,96,160,.24);
-  }
-  .qbtn:hover { background: #00528a; }
-  @media (max-width: 760px) {
-    .cardacts { grid-template-columns: 1fr; gap: 0; padding: 0; margin: 10px 0 0; }
-    .qbtn { grid-column: 1; justify-self: stretch; justify-content: center; }
-  }
-
-  .sitefoot {
-    max-width: 1080px;
-    margin: 0 auto;
-    padding: 26px 24px 48px;
-    font-size: 12.5px;
-    color: var(--ink-mute);
-    text-align: center;
-    border-top: 1px solid var(--line);
-  }
-
-  @media (max-width: 760px) {
-    .wrap { padding: 40px 18px 28px; }
-    .cardlink { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
-    .thumb { padding: 8px; }
-    .herotop { flex-direction: column-reverse; align-items: stretch; gap: 14px; }
-    .hbtns { flex-wrap: wrap; }
-    .dlbtn { flex: 1; justify-content: center; }
-    .refresh { align-self: flex-start; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; }
+  @media (max-width: 430px) {
+    .wrap { padding: 24px 14px 32px; }
+    .cardlink { padding: 18px 15px; }
+    .cardlink .name { font-size: 17px; }
+    .top h1 { font-size: 20px; }
   }
 
 </style>
@@ -218,119 +63,53 @@
 <body>
 
 <main class="wrap">
-  <header class="hero">
-    <div class="herotop">
-      <div class="badge">示例预览</div>
-      <div class="hbtns">
-        <a class="dlbtn" href="downloads/"><span aria-hidden="true">⬇</span> 下载二维码</a>
-        <a class="dlbtn" href="qr/"><span aria-hidden="true">📱</span> 手机上看大图</a>
-        <button class="refresh" id="refreshBtn" type="button" title="看到的是旧内容？点这里强制重新加载">
-          <span class="ri" aria-hidden="true">⟳</span><span class="rt">刷新</span>
-        </button>
-      </div>
-    </div>
-    <h1>设备巡检二维码</h1>
-    <p>每张巡检表在手机上的实际填写界面，部分表格附有现场张贴的二维码标签。点开任意一张查看完整效果。</p>
-  </header>
+  <div class="top">
+    <h1>设备巡检表</h1>
+    <button class="refresh" id="refreshBtn" type="button">⟳ 刷新</button>
+  </div>
 
   <ul class="grid">
     <li>
-      <a class="cardlink" href="demos/d6/?v=20261210150018">
-        <div class="thumb"><img src="demos/d6/label.png?v=20261210150018" alt="消防水泵房日检记录表 标签预览" loading="lazy"></div>
-        <div>
-          <h2>消防水泵房日检记录表</h2>
-          <div class="cardmeta">
-            <span class="tag">编号 D6</span>
-            <span class="tag plain">每日检查</span>
-          </div>
-          <p class="desc">13 个检查项，含喷淋泵、消防泵管道压力读数与两台稳压泵的控制方式；照片必填，末尾填巡查员。</p>
-          <span class="go">查看手机填写界面 →</span>
-        </div>
+      <a class="cardlink" href="demos/d6/?v=20261210150412">
+        <span class="name">消防水泵房日检记录表</span>
+        <span class="chev" aria-hidden="true">›</span>
       </a>
-      <div class="cardacts"><a class="qbtn" href="qr/d6/"><span aria-hidden="true">⬇</span> 看二维码 · 可保存到相册</a></div>
     </li>
     <li>
-      <a class="cardlink" href="demos/d7/?v=20261210150018">
-        <div class="thumb"><img src="demos/d7/label.png?v=20261210150018" alt="生活水泵房日检记录表 标签预览" loading="lazy"></div>
-        <div>
-          <h2>生活水泵房日检记录表</h2>
-          <div class="cardmeta">
-            <span class="tag">编号 D7</span>
-            <span class="tag plain">每日检查</span>
-          </div>
-          <p class="desc">11 个检查项，覆盖泵房卫生照明、阀门管路、电流压力、水泵运转与控制柜状态。</p>
-          <span class="go">查看手机填写界面 →</span>
-        </div>
+      <a class="cardlink" href="demos/d7/?v=20261210150412">
+        <span class="name">生活水泵房日检记录表</span>
+        <span class="chev" aria-hidden="true">›</span>
       </a>
-      <div class="cardacts"><a class="qbtn" href="qr/d7/"><span aria-hidden="true">⬇</span> 看二维码 · 可保存到相册</a></div>
     </li>
     <li>
-      <a class="cardlink" href="demos/d10/?v=20261210150018">
-        <div class="thumb"><img src="demos/d10/label.png?v=20261210150018" alt="二次加压生活水泵房日常巡查记录表 标签预览" loading="lazy"></div>
-        <div>
-          <h2>二次加压生活水泵房日常巡查记录表</h2>
-          <div class="cardmeta">
-            <span class="tag">编号 D10</span>
-            <span class="tag plain">每周至少 1 次</span>
-          </div>
-          <p class="desc">14 个检查项，检查项下方直接标注标准与参数（≤65℃、0.3~0.6MPa 等），异常须拍照说明。</p>
-          <span class="go">查看手机填写界面 →</span>
-        </div>
+      <a class="cardlink" href="demos/d10/?v=20261210150412">
+        <span class="name">二次加压生活水泵房日常巡查记录表</span>
+        <span class="chev" aria-hidden="true">›</span>
       </a>
-      <div class="cardacts"><a class="qbtn" href="qr/d10/"><span aria-hidden="true">⬇</span> 看二维码 · 可保存到相册</a></div>
     </li>
     <li>
-      <a class="cardlink" href="demos/d11/?v=20261210150018">
-        <div class="thumb"><img src="demos/d11/label.png?v=20261210150018" alt="1号高配房/配电房日检记录表 标签预览" loading="lazy"></div>
-        <div>
-          <h2>1号高配房/配电房日检记录表</h2>
-          <div class="cardmeta">
-            <span class="tag">编号 D11</span>
-            <span class="tag plain">每日 · 白班/晚班各 1 次</span>
-          </div>
-          <p class="desc">15 个检查项，表头带班别（白班/晚班）。变压器高压 10kV ±7%、低压 400V ±7%、温度 ≤65℃ 三项填实测值，本机房 4 台变压器，运行几台拍几张。</p>
-          <span class="go">查看手机填写界面 →</span>
-        </div>
+      <a class="cardlink" href="demos/d11/?v=20261210150412">
+        <span class="name">1号高配房/配电房日检记录表</span>
+        <span class="chev" aria-hidden="true">›</span>
       </a>
-      <div class="cardacts"><a class="qbtn" href="qr/d11/"><span aria-hidden="true">⬇</span> 看二维码 · 可保存到相册</a></div>
     </li>
     <li>
-      <a class="cardlink" href="demos/d12/?v=20261210150018">
-        <div class="thumb"><img src="demos/d12/label.png?v=20261210150018" alt="2号高配房/配电房日检记录表 标签预览" loading="lazy"></div>
-        <div>
-          <h2>2号高配房/配电房日检记录表</h2>
-          <div class="cardmeta">
-            <span class="tag">编号 D12</span>
-            <span class="tag plain">每日 · 白班/晚班各 1 次</span>
-          </div>
-          <p class="desc">与 1 号高配房内容完全一致，仅变压器运行台数不同（本机房 2 台，可选 1 台或 2 台）。</p>
-          <span class="go">查看手机填写界面 →</span>
-        </div>
+      <a class="cardlink" href="demos/d12/?v=20261210150412">
+        <span class="name">2号高配房/配电房日检记录表</span>
+        <span class="chev" aria-hidden="true">›</span>
       </a>
-      <div class="cardacts"><a class="qbtn" href="qr/d12/"><span aria-hidden="true">⬇</span> 看二维码 · 可保存到相册</a></div>
     </li>
   </ul>
 </main>
-
-<footer class="sitefoot">南路科技 NanluTech · 更新于 2026-12-10</footer>
 
 <script>
 (function () {
   var btn = document.getElementById('refreshBtn');
   if (!btn) return;
   btn.addEventListener('click', function () {
-    btn.classList.add('busy');
-    btn.querySelector('.rt').textContent = '刷新中';
+    btn.textContent = '刷新中';
     // 绕过缓存：换一个带时间戳的地址重新加载
     location.replace(location.pathname + '?v=' + Date.now());
-  });
-
-  // 从缓存返回（按了浏览器后退）时，把按钮文字恢复
-  window.addEventListener('pageshow', function (e) {
-    if (e.persisted) {
-      btn.classList.remove('busy');
-      btn.querySelector('.rt').textContent = '刷新';
-    }
   });
 })();
 </script>
