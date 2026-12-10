@@ -152,6 +152,24 @@
     line-height: 1.7;
   }
 
+  /* ===== 手机提示（只在窄屏显示） ===== */
+  .mhint {
+    display: none;
+    margin: 0 0 18px;
+    padding: 13px 15px;
+    font-size: 13px; line-height: 1.75;
+    color: #1f4b6b;
+    background: linear-gradient(180deg, #f2f8fd, #e9f3fb);
+    border: 1px solid #cfe2f2;
+    border-radius: 12px;
+  }
+  .mhint b { color: #00528a; }
+  .mhint ol { margin: 6px 0 0; padding-left: 20px; }
+  .mhint li { margin: 2px 0; }
+  @media (max-width: 760px) {
+    .mhint { display: block; }
+  }
+
   .sitefoot {
     padding: 22px 24px 40px;
     text-align: center; font-size: 12px; color: #a2abb6;
@@ -181,6 +199,15 @@
   <h1>二维码下载</h1>
   <p class="lead">每张表提供两种图：<b>现场标签</b>是排好版的 30 × 60 mm 成品图，可直接送印刷；<b>带 Logo 二维码</b>是正方形单码，需要自己排版时用。点图片或「下载」按钮保存单张，也可以整包下载。</p>
 
+  <div class="mhint">
+    <b>手机上下载：</b>
+    <ol>
+      <li>点任意一张图 → 打开原图 → <b>长按图片 → 保存图片</b>，存进相册（微信里也能这样存）。</li>
+      <li>iPhone / 安卓 Chrome 可直接点「<b>下载</b>」，会弹系统菜单，选「存储图像」或「保存到相册」。</li>
+      <li>整包 ZIP：iOS 存到「文件」App 后长按解压；只想存几张图，就用上面单张的方式，别下整包。</li>
+    </ol>
+  </div>
+
   <div class="batch">
     <a class="bbtn primary" href="%E5%85%A8%E9%83%A8%E6%A0%87%E7%AD%BE-30x60mm.zip" download="全部标签-30x60mm.zip">
       <span aria-hidden="true">⬇</span> 一键下载全部标签（5 张）
@@ -188,7 +215,7 @@
     <a class="bbtn" href="%E5%85%A8%E9%83%A8%E5%B8%A6logo%E4%BA%8C%E7%BB%B4%E7%A0%81.zip" download="全部带logo二维码.zip">
       <span aria-hidden="true">⬇</span> 一键下载全部带 Logo 二维码（5 张）
     </a>
-    <span class="bhint">整包为 ZIP，解压即用</span>
+    <span class="bhint">整包为 ZIP，解压即用；手机上建议单张长按保存</span>
   </div>
 
   <section class="sec">
@@ -196,53 +223,53 @@
     <p class="sec-p">886 × 443 px（约 375 DPI），对应 30 × 60 mm。打印时按 30 × 60 mm 实际尺寸输出，过塑后贴到机房门口。</p>
     <div class="grid wide">
       <figure class="cell">
-        <a class="pic" href="d6/label.png?v=20261210144443" download="D6-消防水泵房日检记录表-标签-30x60mm.png">
-          <img src="d6/label.png?v=20261210144443" alt="消防水泵房日检记录表 二维码标签" width="886" height="443" loading="lazy">
+        <a class="pic" href="d6/label.png?v=20261210144857" download="D6-消防水泵房日检记录表-标签-30x60mm.png" data-save>
+          <img src="d6/label-preview.webp?v=20261210144857" alt="消防水泵房日检记录表 二维码标签" width="560" height="280" loading="lazy" decoding="async">
         </a>
         <figcaption>
           <div class="cname">消防水泵房日检记录表</div>
           <div class="cmeta">D6 · 886 × 443 px · 30 × 60 mm</div>
-          <a class="cbtn" href="d6/label.png?v=20261210144443" download="D6-消防水泵房日检记录表-标签-30x60mm.png">下载标签</a>
+          <a class="cbtn" href="d6/label.png?v=20261210144857" download="D6-消防水泵房日检记录表-标签-30x60mm.png" data-save>下载标签</a>
         </figcaption>
       </figure>
       <figure class="cell">
-        <a class="pic" href="d7/label.png?v=20261210144443" download="D7-生活水泵房日检记录表-标签-30x60mm.png">
-          <img src="d7/label.png?v=20261210144443" alt="生活水泵房日检记录表 二维码标签" width="886" height="443" loading="lazy">
+        <a class="pic" href="d7/label.png?v=20261210144857" download="D7-生活水泵房日检记录表-标签-30x60mm.png" data-save>
+          <img src="d7/label-preview.webp?v=20261210144857" alt="生活水泵房日检记录表 二维码标签" width="560" height="280" loading="lazy" decoding="async">
         </a>
         <figcaption>
           <div class="cname">生活水泵房日检记录表</div>
           <div class="cmeta">D7 · 886 × 443 px · 30 × 60 mm</div>
-          <a class="cbtn" href="d7/label.png?v=20261210144443" download="D7-生活水泵房日检记录表-标签-30x60mm.png">下载标签</a>
+          <a class="cbtn" href="d7/label.png?v=20261210144857" download="D7-生活水泵房日检记录表-标签-30x60mm.png" data-save>下载标签</a>
         </figcaption>
       </figure>
       <figure class="cell">
-        <a class="pic" href="d10/label.png?v=20261210144443" download="D10-二次加压生活水泵房日常巡查记录表-标签-30x60mm.png">
-          <img src="d10/label.png?v=20261210144443" alt="二次加压生活水泵房日常巡查记录表 二维码标签" width="886" height="443" loading="lazy">
+        <a class="pic" href="d10/label.png?v=20261210144857" download="D10-二次加压生活水泵房日常巡查记录表-标签-30x60mm.png" data-save>
+          <img src="d10/label-preview.webp?v=20261210144857" alt="二次加压生活水泵房日常巡查记录表 二维码标签" width="560" height="280" loading="lazy" decoding="async">
         </a>
         <figcaption>
           <div class="cname">二次加压生活水泵房日常巡查记录表</div>
           <div class="cmeta">D10 · 886 × 443 px · 30 × 60 mm</div>
-          <a class="cbtn" href="d10/label.png?v=20261210144443" download="D10-二次加压生活水泵房日常巡查记录表-标签-30x60mm.png">下载标签</a>
+          <a class="cbtn" href="d10/label.png?v=20261210144857" download="D10-二次加压生活水泵房日常巡查记录表-标签-30x60mm.png" data-save>下载标签</a>
         </figcaption>
       </figure>
       <figure class="cell">
-        <a class="pic" href="d11/label.png?v=20261210144443" download="D11-1号高配房-配电房日检记录表-标签-30x60mm.png">
-          <img src="d11/label.png?v=20261210144443" alt="1号高配房/配电房日检记录表 二维码标签" width="886" height="443" loading="lazy">
+        <a class="pic" href="d11/label.png?v=20261210144857" download="D11-1号高配房-配电房日检记录表-标签-30x60mm.png" data-save>
+          <img src="d11/label-preview.webp?v=20261210144857" alt="1号高配房/配电房日检记录表 二维码标签" width="560" height="280" loading="lazy" decoding="async">
         </a>
         <figcaption>
           <div class="cname">1号高配房/配电房日检记录表</div>
           <div class="cmeta">D11 · 886 × 443 px · 30 × 60 mm</div>
-          <a class="cbtn" href="d11/label.png?v=20261210144443" download="D11-1号高配房-配电房日检记录表-标签-30x60mm.png">下载标签</a>
+          <a class="cbtn" href="d11/label.png?v=20261210144857" download="D11-1号高配房-配电房日检记录表-标签-30x60mm.png" data-save>下载标签</a>
         </figcaption>
       </figure>
       <figure class="cell">
-        <a class="pic" href="d12/label.png?v=20261210144443" download="D12-2号高配房-配电房日检记录表-标签-30x60mm.png">
-          <img src="d12/label.png?v=20261210144443" alt="2号高配房/配电房日检记录表 二维码标签" width="886" height="443" loading="lazy">
+        <a class="pic" href="d12/label.png?v=20261210144857" download="D12-2号高配房-配电房日检记录表-标签-30x60mm.png" data-save>
+          <img src="d12/label-preview.webp?v=20261210144857" alt="2号高配房/配电房日检记录表 二维码标签" width="560" height="280" loading="lazy" decoding="async">
         </a>
         <figcaption>
           <div class="cname">2号高配房/配电房日检记录表</div>
           <div class="cmeta">D12 · 886 × 443 px · 30 × 60 mm</div>
-          <a class="cbtn" href="d12/label.png?v=20261210144443" download="D12-2号高配房-配电房日检记录表-标签-30x60mm.png">下载标签</a>
+          <a class="cbtn" href="d12/label.png?v=20261210144857" download="D12-2号高配房-配电房日检记录表-标签-30x60mm.png" data-save>下载标签</a>
         </figcaption>
       </figure>
     </div>
@@ -253,53 +280,53 @@
     <p class="sec-p">1640 × 1640 px 正方形，中间嵌公司 Logo。</p>
     <div class="grid square">
       <figure class="cell">
-        <a class="pic" href="d6/qr-logo.png?v=20261210144443" download="D6-消防水泵房日检记录表-二维码-带logo.png">
-          <img src="d6/qr-logo.png?v=20261210144443" alt="消防水泵房日检记录表 带 Logo 二维码" width="1640" height="1640" loading="lazy">
+        <a class="pic" href="d6/qr-logo.png?v=20261210144857" download="D6-消防水泵房日检记录表-二维码-带logo.png" data-save>
+          <img src="d6/qr-logo-preview.png?v=20261210144857" alt="消防水泵房日检记录表 带 Logo 二维码" width="640" height="640" loading="lazy" decoding="async">
         </a>
         <figcaption>
           <div class="cname">消防水泵房日检记录表</div>
           <div class="cmeta">D6 · 1640 × 1640 px</div>
-          <a class="cbtn" href="d6/qr-logo.png?v=20261210144443" download="D6-消防水泵房日检记录表-二维码-带logo.png">下载二维码</a>
+          <a class="cbtn" href="d6/qr-logo.png?v=20261210144857" download="D6-消防水泵房日检记录表-二维码-带logo.png" data-save>下载二维码</a>
         </figcaption>
       </figure>
       <figure class="cell">
-        <a class="pic" href="d7/qr-logo.png?v=20261210144443" download="D7-生活水泵房日检记录表-二维码-带logo.png">
-          <img src="d7/qr-logo.png?v=20261210144443" alt="生活水泵房日检记录表 带 Logo 二维码" width="1640" height="1640" loading="lazy">
+        <a class="pic" href="d7/qr-logo.png?v=20261210144857" download="D7-生活水泵房日检记录表-二维码-带logo.png" data-save>
+          <img src="d7/qr-logo-preview.png?v=20261210144857" alt="生活水泵房日检记录表 带 Logo 二维码" width="640" height="640" loading="lazy" decoding="async">
         </a>
         <figcaption>
           <div class="cname">生活水泵房日检记录表</div>
           <div class="cmeta">D7 · 1640 × 1640 px</div>
-          <a class="cbtn" href="d7/qr-logo.png?v=20261210144443" download="D7-生活水泵房日检记录表-二维码-带logo.png">下载二维码</a>
+          <a class="cbtn" href="d7/qr-logo.png?v=20261210144857" download="D7-生活水泵房日检记录表-二维码-带logo.png" data-save>下载二维码</a>
         </figcaption>
       </figure>
       <figure class="cell">
-        <a class="pic" href="d10/qr-logo.png?v=20261210144443" download="D10-二次加压生活水泵房日常巡查记录表-二维码-带logo.png">
-          <img src="d10/qr-logo.png?v=20261210144443" alt="二次加压生活水泵房日常巡查记录表 带 Logo 二维码" width="1640" height="1640" loading="lazy">
+        <a class="pic" href="d10/qr-logo.png?v=20261210144857" download="D10-二次加压生活水泵房日常巡查记录表-二维码-带logo.png" data-save>
+          <img src="d10/qr-logo-preview.png?v=20261210144857" alt="二次加压生活水泵房日常巡查记录表 带 Logo 二维码" width="640" height="640" loading="lazy" decoding="async">
         </a>
         <figcaption>
           <div class="cname">二次加压生活水泵房日常巡查记录表</div>
           <div class="cmeta">D10 · 1640 × 1640 px</div>
-          <a class="cbtn" href="d10/qr-logo.png?v=20261210144443" download="D10-二次加压生活水泵房日常巡查记录表-二维码-带logo.png">下载二维码</a>
+          <a class="cbtn" href="d10/qr-logo.png?v=20261210144857" download="D10-二次加压生活水泵房日常巡查记录表-二维码-带logo.png" data-save>下载二维码</a>
         </figcaption>
       </figure>
       <figure class="cell">
-        <a class="pic" href="d11/qr-logo.png?v=20261210144443" download="D11-1号高配房-配电房日检记录表-二维码-带logo.png">
-          <img src="d11/qr-logo.png?v=20261210144443" alt="1号高配房/配电房日检记录表 带 Logo 二维码" width="1640" height="1640" loading="lazy">
+        <a class="pic" href="d11/qr-logo.png?v=20261210144857" download="D11-1号高配房-配电房日检记录表-二维码-带logo.png" data-save>
+          <img src="d11/qr-logo-preview.png?v=20261210144857" alt="1号高配房/配电房日检记录表 带 Logo 二维码" width="640" height="640" loading="lazy" decoding="async">
         </a>
         <figcaption>
           <div class="cname">1号高配房/配电房日检记录表</div>
           <div class="cmeta">D11 · 1640 × 1640 px</div>
-          <a class="cbtn" href="d11/qr-logo.png?v=20261210144443" download="D11-1号高配房-配电房日检记录表-二维码-带logo.png">下载二维码</a>
+          <a class="cbtn" href="d11/qr-logo.png?v=20261210144857" download="D11-1号高配房-配电房日检记录表-二维码-带logo.png" data-save>下载二维码</a>
         </figcaption>
       </figure>
       <figure class="cell">
-        <a class="pic" href="d12/qr-logo.png?v=20261210144443" download="D12-2号高配房-配电房日检记录表-二维码-带logo.png">
-          <img src="d12/qr-logo.png?v=20261210144443" alt="2号高配房/配电房日检记录表 带 Logo 二维码" width="1640" height="1640" loading="lazy">
+        <a class="pic" href="d12/qr-logo.png?v=20261210144857" download="D12-2号高配房-配电房日检记录表-二维码-带logo.png" data-save>
+          <img src="d12/qr-logo-preview.png?v=20261210144857" alt="2号高配房/配电房日检记录表 带 Logo 二维码" width="640" height="640" loading="lazy" decoding="async">
         </a>
         <figcaption>
           <div class="cname">2号高配房/配电房日检记录表</div>
           <div class="cmeta">D12 · 1640 × 1640 px</div>
-          <a class="cbtn" href="d12/qr-logo.png?v=20261210144443" download="D12-2号高配房-配电房日检记录表-二维码-带logo.png">下载二维码</a>
+          <a class="cbtn" href="d12/qr-logo.png?v=20261210144857" download="D12-2号高配房-配电房日检记录表-二维码-带logo.png" data-save>下载二维码</a>
         </figcaption>
       </figure>
     </div>
@@ -308,6 +335,44 @@
 </main>
 
 <footer class="sitefoot">南路科技 NanluTech · 更新于 2026-12-10</footer>
+
+
+<script>
+(function () {
+  var isTouch = window.matchMedia('(pointer: coarse)').matches ||
+                /Android|iPhone|iPad|iPod|HarmonyOS|Mobile/i.test(navigator.userAgent);
+  if (!isTouch) return;
+
+  function openImage(url) {
+    var w = window.open(url, '_blank');
+    if (!w) location.href = url;
+  }
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('[data-save]') : null;
+    if (!a) return;
+
+    var url = a.getAttribute('href');
+    var name = a.getAttribute('download') || '二维码.png';
+
+    // 微信 / QQ 内置浏览器没有 Web Share，直接开图，长按保存
+    if (!navigator.canShare) return;
+
+    e.preventDefault();
+    fetch(url)
+      .then(function (r) { return r.blob(); })
+      .then(function (b) {
+        var f = new File([b], name, { type: b.type || 'image/png' });
+        if (!navigator.canShare({ files: [f] })) throw new Error('no file share');
+        return navigator.share({ files: [f], title: name }).catch(function (err) {
+          if (err && err.name === 'AbortError') return; // 用户取消，别弹新页
+          openImage(url);
+        });
+      })
+      .catch(function () { openImage(url); });
+  }, false);
+})();
+</script>
 
 </body>
 </html>

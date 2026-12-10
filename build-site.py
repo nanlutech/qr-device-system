@@ -13,6 +13,8 @@ import datetime
 import zipfile
 from urllib.parse import quote
 
+from PIL import Image
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CAOLIAO = os.path.join(ROOT, "草料")
 DEMOS = os.path.join(ROOT, "demos")
@@ -541,6 +543,24 @@ DL_CSS = """
     line-height: 1.7;
   }
 
+  /* ===== 手机提示（只在窄屏显示） ===== */
+  .mhint {
+    display: none;
+    margin: 0 0 18px;
+    padding: 13px 15px;
+    font-size: 13px; line-height: 1.75;
+    color: #1f4b6b;
+    background: linear-gradient(180deg, #f2f8fd, #e9f3fb);
+    border: 1px solid #cfe2f2;
+    border-radius: 12px;
+  }
+  .mhint b { color: #00528a; }
+  .mhint ol { margin: 6px 0 0; padding-left: 20px; }
+  .mhint li { margin: 2px 0; }
+  @media (max-width: 760px) {
+    .mhint { display: block; }
+  }
+
   .sitefoot {
     padding: 22px 24px 40px;
     text-align: center; font-size: 12px; color: #a2abb6;
@@ -558,11 +578,79 @@ DL_CSS = """
 """.replace("FONT_STACK", FONT)
 
 
+# 手机端保存：桌面保留原生 download；触屏设备改走系统分享（能直接存相册），
+# 不支持的（微信 / QQ 内置浏览器）就打开原图，让用户长按「保存图片」。
+DL_JS = """
+<script>
+(function () {
+  var isTouch = window.matchMedia('(pointer: coarse)').matches ||
+                /Android|iPhone|iPad|iPod|HarmonyOS|Mobile/i.test(navigator.userAgent);
+  if (!isTouch) return;
+
+  function openImage(url) {
+    var w = window.open(url, '_blank');
+    if (!w) location.href = url;
+  }
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('[data-save]') : null;
+    if (!a) return;
+
+    var url = a.getAttribute('href');
+    var name = a.getAttribute('download') || '二维码.png';
+
+    // 微信 / QQ 内置浏览器没有 Web Share，直接开图，长按保存
+    if (!navigator.canShare) return;
+
+    e.preventDefault();
+    fetch(url)
+      .then(function (r) { return r.blob(); })
+      .then(function (b) {
+        var f = new File([b], name, { type: b.type || 'image/png' });
+        if (!navigator.canShare({ files: [f] })) throw new Error('no file share');
+        return navigator.share({ files: [f], title: name }).catch(function (err) {
+          if (err && err.name === 'AbortError') return; // 用户取消，别弹新页
+          openImage(url);
+        });
+      })
+      .catch(function () { openImage(url); });
+  }, false);
+})();
+</script>
+"""
+
+
 def safe_name(text):
     """把表名转成安全的文件名片段。"""
     for ch in ('/', '\\', ':', '*', '?', '"', '<', '>', '|'):
         text = text.replace(ch, '-')
     return text
+
+
+def make_preview(src, dst, max_side, binarize=False):
+    """生成页面预览用的小图；下载仍用原图。
+
+    1640×1640 的二维码原图只有 20 KB，传得不慢，慢在浏览器解码：
+    解码位图 = 1640×1640×4B ≈ 10.3 MB/张，卡片里只显示 300px 左右，5 张就白烧 50 MB 内存，
+    低端手机和老电脑上会明显卡住。预览图 640px 足够 2x 屏，下载链接照旧指向原图。
+
+    binarize：二维码是纯黑白，缩放会糊边，二值化后 PNG 从 27 KB 掉到 3 KB，边上也更锐，
+    缩小后在屏上照样能扫。带文字的标签图不能二值化（字会变毛刺），只在二维码上开。
+    扩展名决定格式：.webp 走有损（标签图 12 KB），.png 走无损（二维码 3 KB）。
+    """
+    with Image.open(src) as im:
+        im = im.convert("RGB")
+        w, h = im.size
+        scale = max_side / max(w, h)
+        if scale < 1:
+            im = im.resize((max(1, round(w * scale)), max(1, round(h * scale))), Image.LANCZOS)
+        if binarize:
+            im = im.convert("L").point(lambda p: 255 if p > 128 else 0).convert("RGB")
+        if dst.lower().endswith(".webp"):
+            im.save(dst, "WEBP", quality=85, method=6)
+        else:
+            im.save(dst, "PNG", optimize=True, dpi=(72, 72))
+        return im.size
 
 
 def make_zip(path, items):
@@ -604,16 +692,18 @@ def build_downloads():
             raise SystemExit(f"缺少标签图：{lab_src}")
         lab_dst = os.path.join(out_dir, "label.png")
         shutil.copyfile(lab_src, lab_dst)
+        lab_thumb = os.path.join(out_dir, "label-preview.webp")
+        tw, th = make_preview(lab_src, lab_thumb, 560)
         lab_arc = base + "-标签-30x60mm.png"
         label_items.append((lab_dst, lab_arc))
         label_cards.append(f"""      <figure class="cell">
-        <a class="pic" href="{t['slug']}/label.png?v={BUILD_ID}" download="{lab_arc}">
-          <img src="{t['slug']}/label.png?v={BUILD_ID}" alt="{t['name']} 二维码标签" width="886" height="443" loading="lazy">
+        <a class="pic" href="{t['slug']}/label.png?v={BUILD_ID}" download="{lab_arc}" data-save>
+          <img src="{t['slug']}/label-preview.webp?v={BUILD_ID}" alt="{t['name']} 二维码标签" width="{tw}" height="{th}" loading="lazy" decoding="async">
         </a>
         <figcaption>
           <div class="cname">{t['name']}</div>
           <div class="cmeta">{t['code']} · 886 × 443 px · 30 × 60 mm</div>
-          <a class="cbtn" href="{t['slug']}/label.png?v={BUILD_ID}" download="{lab_arc}">下载标签</a>
+          <a class="cbtn" href="{t['slug']}/label.png?v={BUILD_ID}" download="{lab_arc}" data-save>下载标签</a>
         </figcaption>
       </figure>""")
 
@@ -623,16 +713,18 @@ def build_downloads():
             raise SystemExit(f"缺少带 logo 二维码：{logo_src}")
         logo_dst = os.path.join(out_dir, "qr-logo.png")
         shutil.copyfile(logo_src, logo_dst)
+        logo_thumb = os.path.join(out_dir, "qr-logo-preview.png")
+        qw, qh = make_preview(logo_src, logo_thumb, 640, binarize=True)
         logo_arc = base + "-二维码-带logo.png"
         logo_items.append((logo_dst, logo_arc))
         logo_cards.append(f"""      <figure class="cell">
-        <a class="pic" href="{t['slug']}/qr-logo.png?v={BUILD_ID}" download="{logo_arc}">
-          <img src="{t['slug']}/qr-logo.png?v={BUILD_ID}" alt="{t['name']} 带 Logo 二维码" width="1640" height="1640" loading="lazy">
+        <a class="pic" href="{t['slug']}/qr-logo.png?v={BUILD_ID}" download="{logo_arc}" data-save>
+          <img src="{t['slug']}/qr-logo-preview.png?v={BUILD_ID}" alt="{t['name']} 带 Logo 二维码" width="{qw}" height="{qh}" loading="lazy" decoding="async">
         </a>
         <figcaption>
           <div class="cname">{t['name']}</div>
           <div class="cmeta">{t['code']} · 1640 × 1640 px</div>
-          <a class="cbtn" href="{t['slug']}/qr-logo.png?v={BUILD_ID}" download="{logo_arc}">下载二维码</a>
+          <a class="cbtn" href="{t['slug']}/qr-logo.png?v={BUILD_ID}" download="{logo_arc}" data-save>下载二维码</a>
         </figcaption>
       </figure>""")
 
@@ -677,6 +769,15 @@ def build_downloads():
   <h1>二维码下载</h1>
   <p class="lead">每张表提供两种图：<b>现场标签</b>是排好版的 30 × 60 mm 成品图，可直接送印刷；<b>带 Logo 二维码</b>是正方形单码，需要自己排版时用。点图片或「下载」按钮保存单张，也可以整包下载。</p>
 
+  <div class="mhint">
+    <b>手机上下载：</b>
+    <ol>
+      <li>点任意一张图 → 打开原图 → <b>长按图片 → 保存图片</b>，存进相册（微信里也能这样存）。</li>
+      <li>iPhone / 安卓 Chrome 可直接点「<b>下载</b>」，会弹系统菜单，选「存储图像」或「保存到相册」。</li>
+      <li>整包 ZIP：iOS 存到「文件」App 后长按解压；只想存几张图，就用上面单张的方式，别下整包。</li>
+    </ol>
+  </div>
+
   <div class="batch">
     <a class="bbtn primary" href="{quote(zip_label_name)}" download="{zip_label_name}">
       <span aria-hidden="true">⬇</span> 一键下载全部标签（{n} 张）
@@ -684,7 +785,7 @@ def build_downloads():
     <a class="bbtn" href="{quote(zip_logo_name)}" download="{zip_logo_name}">
       <span aria-hidden="true">⬇</span> 一键下载全部带 Logo 二维码（{n} 张）
     </a>
-    <span class="bhint">整包为 ZIP，解压即用</span>
+    <span class="bhint">整包为 ZIP，解压即用；手机上建议单张长按保存</span>
   </div>
 
   <section class="sec">
@@ -707,6 +808,7 @@ def build_downloads():
 
 <footer class="sitefoot">南路科技 NanluTech · 更新于 {UPDATED}</footer>
 
+{DL_JS}
 </body>
 </html>
 """
