@@ -16,8 +16,8 @@ demos/
   d6/index.html         消防水泵房日检记录表
   d7/index.html         生活水泵房日检记录表
   d10/index.html        二次加压生活水泵房日常巡查记录表
-  d11/index.html        1号高配房/配电房日检记录表
-  d12/index.html        2号高配房/配电房日检记录表
+d11/index.html        1号高配房、1号2号低配房日检记录表
+d12/index.html        3号低配房日检记录表
 ```
 
 ## 更新网站

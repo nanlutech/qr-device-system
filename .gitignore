@@ -76,6 +76,9 @@ $RECYCLE.BIN/
 # 页面实际引用 assets/images/ 下的压缩版，原图不提交
 assets/original/
 
+# 交付用的成品海报（每次重跑生成，不入库）
+出码/
+
 # Python
 __pycache__/
 *.pyc

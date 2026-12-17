@@ -9,6 +9,7 @@ import os
 import re
 import shutil
 import datetime
+from PIL import Image
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CAOLIAO = os.path.join(ROOT, "草料")
 DEMOS = os.path.join(ROOT, "demos")
@@ -25,10 +26,16 @@ TABLES = [
      "url": "https://qr71.cn/o81kxX/qUFRvk3"},
     {"slug": "d10", "folder": "D10-二次加压生活水泵房日常巡查记录表", "name": "二次加压生活水泵房日常巡查记录表",
      "url": "https://qr71.cn/o81kxX/q6PMOST"},
-    {"slug": "d11", "folder": "D11-1号高配房配电房日检记录表", "name": "1号高配房/配电房日检记录表",
+    {"slug": "d11", "folder": "D11-1号高配房1号2号低配房日检记录表", "name": "1号高配房、1号2号低配房日检记录表",
      "url": "https://qr71.cn/o81kxX/qxaJzOD"},
-    {"slug": "d12", "folder": "D12-2号高配房配电房日检记录表", "name": "2号高配房/配电房日检记录表",
+    {"slug": "d12", "folder": "D12-3号低配房日检记录表", "name": "3号低配房日检记录表",
      "url": "https://qr71.cn/o81kxX/qvOjkzP"},
+    {"slug": "d13", "folder": "D13-集水井月度检查", "name": "集水井月度检查（样板 B2-01）",
+     "url": "https://qr71.cn/o81kxX/qi0KWCc"},
+    {"slug": "d15", "folder": "D15-消防防排烟风机房月度检查", "name": "消防防排烟风机房月度检查（样板 F2-01）",
+     "url": "https://qr71.cn/o81kxX/qwagxod"},
+    {"slug": "d16", "folder": "D16-安全培训", "name": "安全培训（改版草稿）",
+     "url": ""},
 ]
 
 FONT = ('-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", '
@@ -89,8 +96,10 @@ DETAIL_EXTRA_CSS = """
     box-shadow: 0 1px 3px rgba(16,24,40,.07), 0 8px 24px rgba(16,24,40,.05);
   }
   .labelframe img {
-    display: block; width: min(886px, 78vw); height: auto; border-radius: 4px;
+    display: block; height: auto; border-radius: 4px;
   }
+  .labelframe img.landscape { width: min(886px, 78vw); }
+  .labelframe img.portrait  { width: min(400px, 62vw); }
   .labelmeta {
     margin: 14px 0 0; font-size: 12.5px; color: #868e99;
   }
@@ -109,7 +118,8 @@ DETAIL_EXTRA_CSS = """
     .phone { width: 340px; height: 720px; border-width: 7px; border-radius: 32px; }
     .sitehead { padding: 10px 14px; font-size: 12.5px; }
     .labelsec { padding: 28px 14px 40px; }
-    .labelframe img { width: 88vw; }
+    .labelframe img.landscape { width: 88vw; }
+    .labelframe img.portrait  { width: 62vw; }
   }
 """.replace("FONT_STACK", FONT)
 
@@ -238,11 +248,13 @@ def build_detail(table):
     label_dst = os.path.join(out_dir, "label.png")
     if table.get("url") and os.path.exists(label_src):
         shutil.copyfile(label_src, label_dst)
+        lw, lh = Image.open(label_src).size
+        orient = "portrait" if lh > lw else "landscape"
         tail = f"""
 <section class="labelsec">
   <h2>现场标签</h2>
   <div class="labelframe">
-    <img src="label.png?v={BUILD_ID}" alt="{table['name']} 二维码标签" width="886" height="443" loading="lazy" decoding="async">
+    <img class="{orient}" src="label.png?v={BUILD_ID}" alt="{table['name']} 二维码标签" width="{lw}" height="{lh}" loading="lazy" decoding="async">
   </div>
   <p class="labelmeta">扫码地址：<code>{table['url']}</code></p>
 </section>

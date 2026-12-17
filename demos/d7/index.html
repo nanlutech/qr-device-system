@@ -428,8 +428,10 @@
     box-shadow: 0 1px 3px rgba(16,24,40,.07), 0 8px 24px rgba(16,24,40,.05);
   }
   .labelframe img {
-    display: block; width: min(886px, 78vw); height: auto; border-radius: 4px;
+    display: block; height: auto; border-radius: 4px;
   }
+  .labelframe img.landscape { width: min(886px, 78vw); }
+  .labelframe img.portrait  { width: min(400px, 62vw); }
   .labelmeta {
     margin: 14px 0 0; font-size: 12.5px; color: #868e99;
   }
@@ -448,7 +450,8 @@
     .phone { width: 340px; height: 720px; border-width: 7px; border-radius: 32px; }
     .sitehead { padding: 10px 14px; font-size: 12.5px; }
     .labelsec { padding: 28px 14px 40px; }
-    .labelframe img { width: 88vw; }
+    .labelframe img.landscape { width: 88vw; }
+    .labelframe img.portrait  { width: 62vw; }
   }
 
 </style>
@@ -645,7 +648,7 @@ screen.addEventListener('click', function (e) {
 <section class="labelsec">
   <h2>现场标签</h2>
   <div class="labelframe">
-    <img src="label.png?v=20261210152314" alt="生活水泵房日检记录表 二维码标签" width="886" height="443" loading="lazy" decoding="async">
+    <img class="portrait" src="label.png?v=20261217135912" alt="生活水泵房日检记录表 二维码标签" width="1240" height="1748" loading="lazy" decoding="async">
   </div>
   <p class="labelmeta">扫码地址：<code>https://qr71.cn/o81kxX/qUFRvk3</code></p>
 </section>

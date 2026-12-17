@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>安全培训（改版草稿）</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #eceef1;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    color: #1f2329;
+    line-height: 1.5;
+  }
+
+  .shell {
+    display: flex;
+    gap: 44px;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 24px 80px;
+    max-width: 1260px;
+    margin: 0 auto;
+  }
+
+  /* ---------- 左侧说明 ---------- */
+  .side { width: 430px; flex-shrink: 0; padding-top: 6px; }
+  .side h1 { margin: 0 0 4px; font-size: 20px; font-weight: 650; letter-spacing: .3px; }
+  .side .sub { margin: 0 0 22px; font-size: 12.5px; color: #868e99; }
+  .card {
+    background: #fff; border-radius: 10px; padding: 16px 18px; margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(16,24,40,.06), 0 1px 2px rgba(16,24,40,.04);
+  }
+  .card h2 { margin: 0 0 10px; font-size: 13px; font-weight: 650; color: #3f4650; letter-spacing: .4px; }
+  .card ol, .card ul { margin: 0; padding-left: 18px; }
+  .card li { font-size: 12.5px; color: #5b636e; margin-bottom: 5px; line-height: 1.65; }
+  .card li:last-child { margin-bottom: 0; }
+  .card li b { color: #1f2329; font-weight: 600; }
+  .card p { margin: 0 0 8px; font-size: 12.5px; color: #5b636e; line-height: 1.7; }
+  .card p:last-child { margin-bottom: 0; }
+  .hl { color: #1677ff; font-weight: 600; }
+  .warn {
+    background: #fff8e6; border-left: 3px solid #ffb020; border-radius: 4px;
+    padding: 10px 12px; font-size: 12px; color: #7a5800; line-height: 1.7;
+  }
+  .warn b { color: #5c4100; }
+  .okbox {
+    background: #effaf3; border-left: 3px solid #27ae60; border-radius: 4px;
+    padding: 10px 12px; font-size: 12px; color: #1e6b42; line-height: 1.7;
+  }
+
+  /* ---------- 手机 ---------- */
+  .stage { flex-shrink: 0; }
+  .phone {
+    width: 390px; height: 840px; background: #fff;
+    border: 9px solid #16181c; border-radius: 38px; overflow: hidden; position: relative;
+    box-shadow: 0 20px 44px rgba(16,24,40,.18);
+  }
+  .statusbar {
+    height: 28px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px; font-size: 11px; color: #6b7280; background: #f7f8fa;
+    border-bottom: 1px solid #eef0f3; user-select: none;
+  }
+  .screen {
+    height: calc(100% - 28px); overflow-y: auto; background: #f2f3f5; scrollbar-width: thin;
+  }
+  .screen::-webkit-scrollbar { width: 5px; }
+  .screen::-webkit-scrollbar-thumb { background: #c9ced6; border-radius: 3px; }
+
+  .code-head {
+    background: linear-gradient(135deg, #1677ff, #0f68e0);
+    color: #fff; padding: 16px 15px 15px;
+  }
+  .code-head .ct { font-size: 18px; font-weight: 600; letter-spacing: .5px; }
+  .code-head .cs { margin-top: 4px; font-size: 11.5px; opacity: .88; }
+
+  /* ---------- 通用卡片 ---------- */
+  .blk {
+    background: #fff; border-radius: 0; padding: 13px 15px 14px;
+    border-bottom: 8px solid #f2f3f5;
+  }
+  .blk:last-child { border-bottom: none; }
+  .blk-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .blk-title { font-size: 15px; font-weight: 600; color: #1f2329; }
+  .blk-sub { font-size: 11px; color: #9aa2ae; margin-left: 2px; }
+  .pill-btn {
+    margin-left: auto; flex-shrink: 0; border: 1px solid #bcd6f5; background: #f2f8ff;
+    color: #1677ff; font-size: 11px; padding: 3px 9px; border-radius: 999px; cursor: pointer;
+    font-family: inherit;
+  }
+  .pill-btn.on { background: #1677ff; color: #fff; border-color: #1677ff; }
+  .edit-hint {
+    display: none; background: #eef6ff; border: 1px solid #cfe3fb; color: #3d6b9e;
+    font-size: 11px; padding: 6px 9px; border-radius: 5px; margin-bottom: 8px; line-height: 1.6;
+  }
+  .edit-hint.show { display: block; }
+
+  /* ---------- 培训信息 ---------- */
+  .info-row {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    padding: 9px 0; border-bottom: 1px solid #f4f5f7;
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-l { font-size: 13px; color: #6b7480; flex-shrink: 0; }
+  .info-r { font-size: 13px; color: #1f2329; font-weight: 500; text-align: right; word-break: break-all; }
+  .info-r.editable { outline: 1px dashed transparent; border-radius: 4px; padding: 1px 3px; }
+  .editing .info-r.editable { outline-color: #1677ff; background: #f5faff; }
+  .file-link { color: #1677ff; }
+  .file-link .ic { margin-right: 3px; }
+
+  /* ---------- 表单字段 ---------- */
+  .field { margin-bottom: 13px; }
+  .field:last-of-type { margin-bottom: 0; }
+  .field-label { font-size: 13px; color: #4a515b; margin-bottom: 6px; }
+  .req { color: #f5222d; font-weight: 600; }
+  .txt-row {
+    display: flex; align-items: center; border: 1px solid #e3e6eb; border-radius: 6px;
+    background: #fafbfc; padding: 0 12px; height: 40px;
+  }
+  .txt-row:focus-within { border-color: #7fb2e0; background: #fff; }
+  .txt-row input {
+    flex: 1; border: none; outline: none; background: transparent;
+    font-size: 14px; font-family: inherit; color: #1f2329;
+  }
+  .txt-row input::placeholder { color: #b6bcc6; }
+
+  .shoot {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    width: 100%; min-height: 78px; border: 1px dashed #cfd5dd; border-radius: 7px;
+    background: #fafbfc; color: #8a929c; font-size: 12.5px; cursor: pointer; user-select: none;
+    transition: .14s;
+  }
+  .shoot:hover { border-color: #9db9d6; background: #f5f9fd; }
+  .shoot .cam { font-size: 19px; line-height: 1.1; }
+  .shoot .hint { font-size: 10.5px; color: #b6bcc6; }
+  .shoot.small { min-height: 66px; }
+  .shoot.filled {
+    border-style: solid; border-color: #7fb2e0;
+    background: linear-gradient(135deg, #dfeaf5, #c6ddf1);
+    color: #33638f; font-weight: 500;
+  }
+  .shoot.filled .hint { color: #6a90b3; }
+
+  .submit {
+    display: block; width: 100%; margin: 14px 0 0; height: 44px; border: none; border-radius: 7px;
+    background: #1677ff; color: #fff; font-size: 15px; font-weight: 500; letter-spacing: 2px;
+    cursor: pointer; font-family: inherit; transition: .15s;
+  }
+  .submit:hover { background: #0f68e0; }
+  .submit.ghost { background: #fff; color: #1677ff; border: 1px solid #7fb2e0; }
+
+  /* ---------- 培训记录分块 ---------- */
+  .part-title {
+    font-size: 13.5px; font-weight: 650; color: #1f2329; margin: 15px 0 9px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .part-title:first-of-type { margin-top: 4px; }
+  .part-title::before { content: ""; width: 3px; height: 13px; background: #1677ff; border-radius: 2px; }
+
+  .doc-card {
+    display: flex; align-items: center; gap: 10px; padding: 10px 11px;
+    background: #f7f9fc; border: 1px solid #e4ebf3; border-radius: 7px; cursor: pointer;
+  }
+  .doc-card .doc-ic { font-size: 24px; line-height: 1; }
+  .doc-card .doc-name { font-size: 13px; color: #1f2329; font-weight: 500; }
+  .doc-card .doc-sub { font-size: 11px; color: #8a929c; margin-top: 2px; }
+  .doc-card .doc-go { margin-left: auto; color: #1677ff; font-size: 12px; flex-shrink: 0; }
+
+  .exam-box { margin-top: 10px; }
+  .exam-intro {
+    background: #fff8e6; border: 1px solid #ffe6b0; border-radius: 6px;
+    padding: 8px 10px; font-size: 12px; color: #7a5800; line-height: 1.6; margin-bottom: 10px;
+  }
+  .exam-intro b { color: #5c4100; }
+  .q-item { padding: 10px 0; border-top: 1px solid #f0f2f5; }
+  .q-title { font-size: 13px; color: #1f2329; line-height: 1.55; margin-bottom: 7px; }
+  .q-title .qno { color: #1677ff; font-weight: 600; margin-right: 2px; }
+  .q-title .qtype {
+    display: inline-block; font-size: 10px; color: #6b7480; background: #f0f3f7;
+    padding: 1px 5px; border-radius: 3px; margin-left: 4px; vertical-align: 1px;
+  }
+  .q-opts { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+  .q-opts label {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: #4a515b;
+    border: 1px solid #e3e6eb; border-radius: 5px; padding: 5px 9px; cursor: pointer; background: #fafbfc;
+  }
+  .q-opts input { margin: 0; accent-color: #1677ff; }
+  .q-item.ok .q-opts label.picked { border-color: #27ae60; background: #effaf3; color: #1e6b42; }
+  .q-item.ng .q-opts label.picked { border-color: #f5222d; background: #fff1f0; color: #cf1322; }
+  .q-item.ng .q-opts label.right-ans { border-color: #27ae60; background: #effaf3; color: #1e6b42; }
+  .q-mark { float: right; font-size: 11px; font-weight: 600; }
+  .q-item.ok .q-mark { color: #12864a; }
+  .q-item.ng .q-mark { color: #cf1322; }
+
+  .score-box {
+    display: none; margin-top: 10px; padding: 11px 12px; border-radius: 7px;
+    background: #effaf3; border: 1px solid #b7e4c7; color: #1e6b42; font-size: 12.5px; line-height: 1.7;
+  }
+  .score-box.show { display: block; }
+  .score-box b { font-size: 18px; color: #12864a; }
+  .score-box.err { background: #fff1f0; border-color: #ffccc7; color: #cf1322; }
+  .score-box.err b { color: #cf1322; }
+
+  /* ---------- 实操 ---------- */
+  .catalog { background: #f7f9fc; border: 1px solid #e4ebf3; border-radius: 7px; padding: 4px 11px; }
+  .cat-row {
+    display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #edf1f5;
+    font-size: 12.5px; color: #3f4650;
+  }
+  .cat-row:last-child { border-bottom: none; }
+  .cat-no { font-size: 11px; color: #1677ff; font-weight: 600; width: 18px; flex-shrink: 0; }
+  .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .photo-note { font-size: 11px; color: #9aa2ae; margin-top: 5px; }
+
+  /* ---------- 签名 ---------- */
+  .sign-wrap {
+    position: relative; border: 1px dashed #cfd5dd; border-radius: 7px; background: #fafbfc; overflow: hidden;
+  }
+  .sign-wrap canvas { display: block; width: 100%; height: 128px; touch-action: none; cursor: crosshair; }
+  .sign-ph {
+    position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%);
+    text-align: center; font-size: 12px; color: #b6bcc6; pointer-events: none;
+  }
+  .sign-ph.hide { display: none; }
+  .sign-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+  .sign-note { font-size: 10.5px; color: #a0a6b0; }
+  .sign-clear {
+    border: 1px solid #e3e6eb; background: #fff; color: #6b7480; font-size: 11px;
+    padding: 3px 9px; border-radius: 999px; cursor: pointer; font-family: inherit;
+  }
+
+  .toast {
+    position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(10px);
+    background: rgba(25, 30, 38, .88); color: #fff; font-size: 12px; padding: 8px 14px;
+    border-radius: 999px; opacity: 0; pointer-events: none; transition: .2s; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .foot { text-align: center; font-size: 10.5px; color: #b6bcc6; padding: 0 15px 20px; line-height: 1.6; }
+
+  @media (max-width: 900px) {
+    .shell { flex-direction: column; align-items: center; gap: 28px; padding: 26px 16px 60px; }
+    .side { width: 100%; max-width: 390px; order: 2; }
+    .stage { order: 1; }
+  }
+
+  .sitehead {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 20px;
+    background: rgba(255,255,255,.92);
+    backdrop-filter: saturate(180%) blur(14px);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    border-bottom: 1px solid #e3e8ef;
+    font-size: 13.5px;
+  }
+  .sitehead a {
+    color: #0060a0; text-decoration: none; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .sitehead a:hover { text-decoration: underline; }
+  .mini-refresh {
+    margin-left: auto; flex-shrink: 0;
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 12px;
+    font: inherit; font-size: 12.5px; font-weight: 700;
+    color: #0060a0; background: #fff;
+    border: 1px solid rgba(0,96,160,.28);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .mini-refresh:hover { background: rgba(0,96,160,.07); border-color: #0060a0; }
+  .mini-refresh:active { transform: scale(.97); }
+
+  /* 预览区收紧底部留白 */
+  .shell { padding-bottom: 26px; }
+
+  /* 页面最下方的现场标签 */
+  .labelsec {
+    max-width: 960px; margin: 0 auto;
+    padding: 40px 24px 56px;
+    text-align: center;
+    border-top: 1px solid #eef1f5;
+  }
+  .labelsec h2 {
+    margin: 0 0 18px;
+    font-size: 16px; font-weight: 700; color: #41474f; letter-spacing: .2px;
+  }
+  .labelframe {
+    display: inline-block;
+    padding: 14px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(16,24,40,.07), 0 8px 24px rgba(16,24,40,.05);
+  }
+  .labelframe img {
+    display: block; height: auto; border-radius: 4px;
+  }
+  .labelframe img.landscape { width: min(886px, 78vw); }
+  .labelframe img.portrait  { width: min(400px, 62vw); }
+  .labelmeta {
+    margin: 14px 0 0; font-size: 12.5px; color: #868e99;
+  }
+  .labelmeta code {
+    padding: 2px 7px; border-radius: 5px;
+    background: #f2f4f7; color: #4a5c6b;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+  }
+  .sitefoot {
+    padding: 20px 24px 36px;
+    text-align: center; font-size: 12px; color: #a2abb6;
+  }
+
+  @media (max-width: 460px) {
+    .phone { width: 340px; height: 720px; border-width: 7px; border-radius: 32px; }
+    .sitehead { padding: 10px 14px; font-size: 12.5px; }
+    .labelsec { padding: 28px 14px 40px; }
+    .labelframe img.landscape { width: 88vw; }
+    .labelframe img.portrait  { width: 62vw; }
+  }
+
+</style>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+</head>
+<body>
+<header class="sitehead">
+  <a href="../../"><span aria-hidden="true">←</span> 返回</a>
+  <button class="mini-refresh" id="miniRefresh" type="button">⟳ 刷新</button>
+</header>
+
+
+
+<div class="shell">
+
+  <div class="stage">
+    <div class="phone">
+      <div class="statusbar"><span>14:30</span><span>●●● ᯤ ▮</span></div>
+      <div class="screen" id="screen">
+
+        <div class="code-head">
+          <div class="ct">安全培训</div>
+          <div class="cs">看培训信息 · 扫码签到 · 记录培训与考试</div>
+        </div>
+
+        <!-- 一、培训信息 -->
+        <div class="blk" id="infoBlk">
+          <div class="blk-head">
+            <span class="blk-title">培训信息</span>
+            <button type="button" class="pill-btn" id="editBtn">✎ 专人编辑</button>
+          </div>
+          <div class="edit-hint" id="editHint">当前为指定专人编辑模式（草料里仅被授权的人能看到这个入口），改完点「完成」。</div>
+          <div class="info-row">
+            <span class="info-l">培训名称</span>
+            <span class="info-r">新员工消防安全培训</span>
+          </div>
+          <div class="info-row">
+            <span class="info-l">培训日期</span>
+            <span class="info-r">2026-12-17</span>
+          </div>
+          <div class="info-row">
+            <span class="info-l">参与对象</span>
+            <span class="info-r editable" data-editable="1" contenteditable="false">2025年第二季度入职新员工</span>
+          </div>
+          <div class="info-row">
+            <span class="info-l">培训地点</span>
+            <span class="info-r editable" data-editable="1" contenteditable="false">集团三楼培训教室</span>
+          </div>
+          <div class="info-row">
+            <span class="info-l">培训课件</span>
+            <span class="info-r editable file-link" data-editable="1" contenteditable="false"><span class="ic">📄</span>消防安全培训课件.docx</span>
+          </div>
+        </div>
+
+        <!-- 二、安全培训签到表 -->
+        <div class="blk">
+          <div class="blk-head">
+            <span class="blk-title">安全培训签到表</span>
+            <span class="blk-sub">参训人员填写</span>
+          </div>
+
+          <div class="field">
+            <div class="field-label">姓名 <span class="req">*</span></div>
+            <div class="txt-row"><input type="text" placeholder="请输入姓名"></div>
+          </div>
+          <div class="field">
+            <div class="field-label">店铺名称及岗位 <span class="req">*</span></div>
+            <div class="txt-row"><input type="text" placeholder="例如：二楼女装店-导购"></div>
+          </div>
+          <div class="field">
+            <div class="field-label">手机号 <span class="req">*</span></div>
+            <div class="txt-row"><input type="tel" placeholder="请输入手机号"></div>
+          </div>
+          <div class="field">
+            <div class="field-label">身份证信息 <span class="req">*</span></div>
+            <div class="txt-row"><input type="text" placeholder="请输入身份证号码"></div>
+          </div>
+          <div class="field">
+            <div class="field-label">现场照片 <span class="req">*</span></div>
+            <div class="shoot">
+              <span class="cam">📷</span>
+              <span class="txt">拍照上传</span>
+              <span class="hint">仅拍照 · 不支持相册</span>
+            </div>
+          </div>
+
+          <button type="button" class="submit" data-submit="签到">提交签到</button>
+        </div>
+
+        <!-- 三、培训记录 -->
+        <div class="blk">
+          <div class="blk-head">
+            <span class="blk-title">培训记录</span>
+            <span class="blk-sub">培训负责人填写</span>
+          </div>
+
+          <!-- 理论学习 -->
+          <div class="part-title">一、理论学习</div>
+          <div class="doc-card" id="docCard">
+            <span class="doc-ic">📄</span>
+            <div>
+              <div class="doc-name">安全培训学习资料.docx</div>
+              <div class="doc-sub">Word 学习资料 · 点击下载 / 预览</div>
+            </div>
+            <span class="doc-go">查看 ›</span>
+          </div>
+
+          <div class="exam-box">
+            <div class="exam-intro">
+              <b>理论学习考试</b>：共 <b>15 题</b>，满分 <b>100 分</b>，提交后系统自动评分。<br>
+              示例题（正式题目由专人录入，正确答案和分值后台设置）。
+            </div>
+            <div id="qlist"></div>
+            <button type="button" class="submit ghost" id="examBtn">提交试卷</button>
+            <div class="score-box" id="scoreBox"></div>
+          </div>
+
+          <!-- 实操培训 -->
+          <div class="part-title">二、实操培训</div>
+          <div class="catalog">
+            <div class="cat-row"><span class="cat-no">01</span><span>灭火器实操（提、拔、握、压）</span></div>
+            <div class="cat-row"><span class="cat-no">02</span><span>室内消火栓实操（开箱、连接水带、开阀）</span></div>
+            <div class="cat-row"><span class="cat-no">03</span><span>疏散逃生与应急集合</span></div>
+            <div class="cat-row"><span class="cat-no">04</span><span>初期火灾报警与处置</span></div>
+          </div>
+
+          <div class="field" style="margin-top:11px">
+            <div class="field-label">实操照片 <span class="req">*</span></div>
+            <div class="photo-grid">
+              <div class="shoot small"><span class="cam">📷</span><span class="txt">拍照 1</span><span class="hint">点击拍照</span></div>
+              <div class="shoot small"><span class="cam">📷</span><span class="txt">拍照 2</span><span class="hint">点击拍照</span></div>
+              <div class="shoot small"><span class="cam">📷</span><span class="txt">拍照 3</span><span class="hint">点击拍照</span></div>
+              <div class="shoot small"><span class="cam">📷</span><span class="txt">拍照 4</span><span class="hint">可选</span></div>
+            </div>
+            <div class="photo-note">要求上传 3~4 张实操现场照片</div>
+          </div>
+
+          <!-- 培训人签名 -->
+          <div class="part-title">三、培训人签名</div>
+          <div class="field">
+            <div class="field-label">培训人签名 <span class="req">*</span></div>
+            <div class="sign-wrap">
+              <canvas id="signCanvas"></canvas>
+              <div class="sign-ph" id="signPh">请培训人在框内手写签名</div>
+            </div>
+            <div class="sign-bar">
+              <span class="sign-note">对应草料表单「手写签名」组件</span>
+              <button type="button" class="sign-clear" id="signClear">清除重签</button>
+            </div>
+          </div>
+
+          <button type="button" class="submit" data-submit="培训记录">提交培训记录</button>
+        </div>
+
+        <div class="foot">预览稿 · 版式与字段确认用<br>不会真实提交</div>
+      </div>
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS = [
+  { type: '单选', score: 8, title: '发现火灾时，应首先拨打哪个电话？', opts: ['A. 110', 'B. 119', 'C. 120'], answer: 1 },
+  { type: '单选', score: 8, title: '使用干粉灭火器的正确步骤是？', opts: ['A. 提、拔、握、压', 'B. 压、握、拔、提', 'C. 拔、提、压、握'], answer: 0 },
+  { type: '单选', score: 8, title: '灭火时，灭火器应对准火焰的哪个部位喷射？', opts: ['A. 火焰上方', 'B. 火焰中部', 'C. 火焰根部'], answer: 2 },
+  { type: '单选', score: 8, title: '发生火灾疏散时，正确做法是？', opts: ['A. 乘坐电梯逃生', 'B. 用湿毛巾捂住口鼻，低姿沿安全出口撤离', 'C. 躲进卫生间等待'], answer: 1 },
+  { type: '单选', score: 8, title: '消防通道和安全出口应该？', opts: ['A. 保持畅通，不得堆放杂物', 'B. 可以临时停放车辆', 'C. 可以上锁管理'], answer: 0 },
+  { type: '单选', score: 8, title: '室内消火栓使用时，应先？', opts: ['A. 打开阀门再连接水带', 'B. 连接水带、水枪，再打开阀门', 'C. 直接拉出水带'], answer: 1 },
+  { type: '单选', score: 8, title: '发现有人触电，首先应该？', opts: ['A. 用手直接拉人', 'B. 切断电源或用绝缘物挑开电线', 'C. 泼水降温'], answer: 1 },
+  { type: '单选', score: 8, title: '灭火器压力表指针指向绿色区域表示？', opts: ['A. 压力正常，可以使用', 'B. 压力不足', 'C. 压力过高'], answer: 0 },
+  { type: '单选', score: 8, title: '消防安全“四个能力”不包括以下哪项？', opts: ['A. 检查消除火灾隐患能力', 'B. 组织扑救初起火灾能力', 'C. 组织人员疏散逃生能力', 'D. 修改消防设施设计能力'], answer: 3 },
+  { type: '单选', score: 8, title: '在商场/物业场所发现火情，员工应？', opts: ['A. 先拍照发朋友圈', 'B. 立即报警并按预案疏散引导', 'C. 自行离开不管'], answer: 1 },
+  { type: '判断', score: 4, title: '火灾逃生时应乘坐普通电梯快速下楼。', opts: ['对', '错'], answer: 1 },
+  { type: '判断', score: 4, title: '消火栓箱前可以堆放货物，只要不影响开门即可。', opts: ['对', '错'], answer: 1 },
+  { type: '判断', score: 4, title: '灭火器应定期检查压力并保持完好有效。', opts: ['对', '错'], answer: 0 },
+  { type: '判断', score: 4, title: '发现火灾隐患应及时报告并消除。', opts: ['对', '错'], answer: 0 },
+  { type: '判断', score: 4, title: '任何人员都可以随意挪用、损坏消防器材。', opts: ['对', '错'], answer: 1 }
+];
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function renderQuestions() {
+  let h = '';
+  QUESTIONS.forEach(function (q, qi) {
+    h += '<div class="q-item" data-q="' + qi + '">' +
+           '<div class="q-title"><span class="q-mark"></span>' +
+             '<span class="qno">' + (qi + 1) + '.</span>' + esc(q.title) +
+             '<span class="qtype">' + q.type + ' · ' + q.score + '分</span>' +
+           '</div>' +
+           '<div class="q-opts">' +
+             q.opts.map(function (o, oi) {
+               return '<label><input type="radio" name="q' + qi + '" value="' + oi + '">' +
+                      '<span>' + esc(o) + '</span></label>';
+             }).join('') +
+           '</div>' +
+         '</div>';
+  });
+  document.getElementById('qlist').innerHTML = h;
+}
+
+renderQuestions();
+
+/* 培训信息：专人编辑示意 */
+const editBtn = document.getElementById('editBtn');
+const editHint = document.getElementById('editHint');
+const infoBlk = document.getElementById('infoBlk');
+let editing = false;
+editBtn.addEventListener('click', function () {
+  editing = !editing;
+  infoBlk.classList.toggle('editing', editing);
+  editHint.classList.toggle('show', editing);
+  editBtn.classList.toggle('on', editing);
+  editBtn.textContent = editing ? '完成' : '✎ 专人编辑';
+  infoBlk.querySelectorAll('[data-editable]').forEach(function (el) {
+    el.contentEditable = editing ? 'true' : 'false';
+  });
+});
+
+/* 拍照框 */
+document.querySelectorAll('.shoot').forEach(function (s) {
+  s.addEventListener('click', function () {
+    s.classList.toggle('filled');
+    const t = s.querySelector('.txt');
+    if (t) {
+      if (t.dataset.orig == null) t.dataset.orig = t.textContent;
+      t.textContent = s.classList.contains('filled') ? '已拍照 1 张' : t.dataset.orig;
+    }
+  });
+});
+
+/* Word 资料 */
+document.getElementById('docCard').addEventListener('click', function () {
+  showToast('预览稿：实际扫码可下载/预览学习资料 Word');
+});
+
+/* 考试自动评分 */
+const examBtn = document.getElementById('examBtn');
+const scoreBox = document.getElementById('scoreBox');
+
+examBtn.addEventListener('click', function () {
+  let answered = 0, correct = 0, score = 0;
+  QUESTIONS.forEach(function (q, qi) {
+    const item = document.querySelector('.q-item[data-q="' + qi + '"]');
+    const picked = item.querySelector('input[type=radio]:checked');
+    item.classList.remove('ok', 'ng');
+    item.querySelectorAll('label').forEach(function (l) { l.classList.remove('picked', 'right-ans'); });
+    item.querySelector('.q-mark').textContent = '';
+    if (!picked) return;
+    answered++;
+    picked.closest('label').classList.add('picked');
+    const right = Number(picked.value) === q.answer;
+    if (right) {
+      score += q.score;
+      correct++;
+      item.classList.add('ok');
+      item.querySelector('.q-mark').textContent = '✓ 答对';
+    } else {
+      item.classList.add('ng');
+      item.querySelector('.q-mark').textContent = '✗ 答错';
+      const rightLabel = item.querySelectorAll('label')[q.answer];
+      if (rightLabel) rightLabel.classList.add('right-ans');
+    }
+  });
+  scoreBox.classList.remove('err');
+  if (answered === 0) {
+    scoreBox.classList.add('err');
+    scoreBox.innerHTML = '<b>还没有作答</b><br>请先选择答案再提交试卷。';
+    scoreBox.classList.add('show');
+    return;
+  }
+  const missing = QUESTIONS.length - answered;
+  scoreBox.innerHTML = '自动评分：<b>' + score + ' 分</b>（答对 ' + correct + ' / ' + QUESTIONS.length + ' 题' +
+    (missing > 0 ? '，还有 ' + missing + ' 题未作答' : '') + '）<br>' +
+    (missing > 0 ? '未作答的题按 0 分计。' : '成绩已记录，可在后台查看。');
+  scoreBox.classList.add('show');
+  scoreBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});
+
+/* 手写签名 */
+const canvas = document.getElementById('signCanvas');
+const signPh = document.getElementById('signPh');
+const ctx = canvas.getContext('2d');
+let drew = false;
+let drawing = false;
+
+function setupCanvas() {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(rect.width * dpr);
+  canvas.height = Math.round(rect.height * dpr);
+  ctx.scale(dpr, dpr);
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#1f2329';
+}
+setupCanvas();
+
+function pos(e) {
+  const rect = canvas.getBoundingClientRect();
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+canvas.addEventListener('pointerdown', function (e) {
+  drawing = true;
+  drew = true;
+  signPh.classList.add('hide');
+  const p = pos(e);
+  ctx.beginPath();
+  ctx.moveTo(p.x, p.y);
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', function (e) {
+  if (!drawing) return;
+  const p = pos(e);
+  ctx.lineTo(p.x, p.y);
+  ctx.stroke();
+});
+canvas.addEventListener('pointerup', function () { drawing = false; });
+canvas.addEventListener('pointercancel', function () { drawing = false; });
+
+document.getElementById('signClear').addEventListener('click', function () {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drew = false;
+  signPh.classList.remove('hide');
+});
+
+/* 提交按钮预览提示 */
+const toast = document.getElementById('toast');
+let toastTimer = null;
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
+}
+document.querySelectorAll('[data-submit]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    showToast('预览稿：' + btn.dataset.submit + '不会真实提交');
+  });
+});
+</script>
+
+<footer class="sitefoot">南路科技 NanluTech</footer>
+<script>
+(function () {
+  var b = document.getElementById('miniRefresh');
+  if (!b) return;
+  b.addEventListener('click', function () {
+    b.textContent = '刷新中';
+    location.replace(location.pathname + '?v=' + Date.now());
+  });
+})();
+</script>
+
+</body>
+</html>
